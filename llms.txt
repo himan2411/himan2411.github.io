@@ -10,7 +10,7 @@
 
 Each link goes to the markdown twin of the page. The HTML page lives at the same path with .html. Everything in one file: [llms-full.txt](https://himan2411.github.io/llms-full.txt)
 
-- [Home](https://himan2411.github.io/index.md): where pilots stall, the system taken apart, the six-week sprint, the work, FAQ and contact
+- [Home](https://himan2411.github.io/index.md): the work, where pilots stall, the system taken apart, the six-week sprint, FAQ and contact
 - [Agent eval harness](https://himan2411.github.io/demos/eval-harness.md): compare two agent versions on a golden set and catch regressions
 - [Drift check](https://himan2411.github.io/demos/drift-check.md): population stability index per feature
 - [Pilot-to-production review](https://himan2411.github.io/demos/pilot-review.md): fifteen questions for an ML or agent pilot

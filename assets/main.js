@@ -54,7 +54,44 @@
       });
       pass.addEventListener("pointerleave", () => { inner.style.transition = ""; inner.style.transform = ""; });
     }
-    pass.addEventListener("click", (e) => { inner.style.transition = ""; inner.style.transform = ""; (e.target.closest(".pass-stub") ? board : flip)(); });
+    // It can be picked up: it follows the pointer, swings a little from where it is held, and when let go it
+    // goes back to its place and settles. A press that does not move is still a click.
+    if (!still) {
+      let held = null, x = 0, y = 0, vx = 0, vy = 0, ang = 0, av = 0, swing = 0, raf = 0, last = 0;
+      const tick = (now) => {
+        const dt = Math.min(0.033, (now - (last || now)) / 1000) || 0.016; last = now; raf = 0;
+        if (!held) { vx += (-140 * x - 16 * vx) * dt; vy += (-140 * y - 16 * vy) * dt; x += vx * dt; y += vy * dt; swing *= Math.exp(-6 * dt); }
+        av += (-90 * (ang - swing) - 5 * av) * dt; ang += av * dt;
+        pass.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; pass.style.rotate = `${ang.toFixed(2)}deg`;
+        if (held || Math.abs(x) + Math.abs(y) + Math.abs(ang) + Math.abs(av) > 0.05) raf = requestAnimationFrame(tick);
+        else { pass.style.translate = pass.style.rotate = ""; last = 0; }
+      };
+      pass.style.touchAction = "pan-y";
+      pass.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        const r = pass.getBoundingClientRect();
+        held = { x0: e.clientX - x, y0: e.clientY - y, px: e.clientX, t: e.timeStamp, moved: false, id: e.pointerId };
+        pass.style.transformOrigin = `${e.clientX - r.left}px ${e.clientY - r.top}px`;
+      });
+      pass.addEventListener("pointermove", (e) => {
+        if (!held || e.pointerId !== held.id) return;
+        const nx = e.clientX - held.x0, ny = e.clientY - held.y0;
+        if (!held.moved && Math.hypot(nx - x, ny - y) < 6) return;
+        if (!held.moved) { held.moved = true; pass.setPointerCapture(e.pointerId); pass.classList.add("held"); inner.style.transform = ""; }
+        const dt = Math.max(1, e.timeStamp - held.t) / 1000, sp = (e.clientX - held.px) / dt;
+        held.px = e.clientX; held.t = e.timeStamp;
+        swing = Math.max(-14, Math.min(14, -sp * 0.012));
+        x = nx; y = ny; vx = vy = 0;
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      const drop = () => { if (!held) return; pass.dataset.dragged = held.moved ? "1" : ""; held = null; pass.classList.remove("held"); swing = 0; if (!raf) raf = requestAnimationFrame(tick); };
+      pass.addEventListener("pointerup", drop);
+      pass.addEventListener("pointercancel", drop);
+    }
+    pass.addEventListener("click", (e) => {
+      if (pass.dataset.dragged) { pass.dataset.dragged = ""; return; }
+      inner.style.transition = ""; inner.style.transform = ""; (e.target.closest(".pass-stub") ? board : flip)();
+    });
     flipBtn.addEventListener("click", flip);
     boardBtn.addEventListener("click", board);
   });
@@ -123,16 +160,20 @@
 
   // "Where I would start": one plan visible at a time.
   const chips = document.querySelectorAll(".chip[data-plan]");
+  // The plan reshuffles: with view transitions each line moves into the place of the line it replaces.
   chips.forEach((chip) => chip.addEventListener("click", () => {
-    chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-    document.querySelectorAll(".plan").forEach((p) => { p.hidden = p.dataset.plan !== chip.dataset.plan; });
+    const swap = () => {
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      document.querySelectorAll(".plan").forEach((p) => { p.hidden = p.dataset.plan !== chip.dataset.plan; });
+    };
+    if (document.startViewTransition && !still) document.startViewTransition(swap); else swap();
   }));
 
   // Scroll-spy: the nav link for the section in view gets aria-current. Every section is watched, so a section
   // with no link clears the highlight instead of leaving the last one lit.
   for (const nav of document.querySelectorAll(".nav-links, .page-nav")) {
     const links = [...nav.querySelectorAll('a[href^="#"]')];
-    const targets = [...document.querySelectorAll("main section[id]")];
+    const targets = [...document.querySelectorAll("main > section")];
     if (!links.length || !("IntersectionObserver" in window)) continue;
     const spy = new IntersectionObserver((entries) => {
       for (const e of entries) {

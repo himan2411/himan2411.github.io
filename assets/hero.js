@@ -1,26 +1,26 @@
-// The hero opening. It draws a halftone picture in dots on a canvas: every dot is one cell of the finished picture, and
-// on load the dots gather into place over about two seconds. Then it rests; only the cursor and scroll move it.
-// Dot size carries the shading. With reduced motion the finished picture is drawn once. The canvas is aria-hidden;
-// the headline, buttons and pass are ordinary HTML and never wait for this script.
+// The hero opening: dots gather into a twin-engine airliner, climbing, drawn as a halftone on a canvas. Every dot is
+// one cell of the finished picture, and on load the dots gather into place over about two seconds; dot size carries
+// the shading. Then it rests; only the cursor and scroll move it. The first scroll carries the opening on: the
+// airliner climbs along its nose, then its dots pour down into the project tiles below and settle as a halftone of
+// each tile's picture, and the real tiles fade in over them. In the footer the same airliner crosses once along the
+// big name. With reduced motion the finished picture is drawn once and the tiles are simply there. The canvases are
+// aria-hidden; the headline, buttons, pass and tiles are ordinary HTML and never wait for this script.
 (() => {
   const root = document.documentElement, hero = document.querySelector(".hero"), cv = hero?.querySelector(".hero-canvas");
-  const mode = root.classList.contains("hero-a") ? "a" : root.classList.contains("hero-b") ? "b" : "";
-  if (!mode || !cv) return;
-  const ctx = cv.getContext("2d"), art = hero.querySelector(".hero-art"), pass = hero.querySelector(".pass");
+  if (!cv) return;
+  const ctx = cv.getContext("2d"), art = hero.querySelector(".hero-art");
+  const orb = document.querySelector("#projects"), tiles = orb ? [...orb.querySelectorAll(".orb-ring li")] : [];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  // Review only: ?at=1.2 freezes the opening at 1.2 seconds, for comparing frames.
-  const at = new URLSearchParams(location.search).get("at"), frozen = at !== null;
-  const END = mode === "a" ? 2.2 : 2.6;
+  const END = 2.2;
   const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
   const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const out3 = (x) => 1 - Math.pow(1 - clamp(x), 3);
   const damp = (x, to, k, dt) => x + (to - x) * (1 - Math.exp(-k * dt));
   let seed = 11;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  if (mode === "b") root.classList.add("hb-js");
 
-  // ---------- A: a twin-engine airliner as a cloud of surface points ----------
+  // ---------- the airliner as a cloud of surface points ----------
   // Model space: x from tail (-0.5) to nose (+0.5), y up, z across the wings. Each sample is
   // [x, y, z, nx, ny, nz, kind], kind 0 skin, 1 window, 2 fin, 3 intake.
   const model = (q) => {
@@ -90,10 +90,10 @@
   const F = 3.2; // perspective, in plane lengths
 
   // ---------- shared state ----------
-  let W = 0, H = 0, dpr = 1, key = "", dots = [], cell = 5, scale = 1, stub = [], plane = null;
-  let started = false, t0 = -1, t = 0, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0, raf = 0, visible = true, lastNow = 0;
+  let W = 0, H = 0, VW = 0, VH = 0, dpr = 1, key = "", dots = [], cell = 5, scale = 1, plane = null, cards = null;
+  let recolour = 0, dirty = false, started = false, t0 = -1, t = 0, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0, raf = 0, visible = true, lastNow = 0;
 
-  // A dot: rest position (x, y), radius at rest, colour slot, gather path, and for A its 3D point and normal.
+  // A dot: rest position (x, y), gather path, and its 3D point, normal and kind.
   const gatherFrom = (d, cx, cy, spread, minX) => {
     const k = rand(), dx = d.x - cx, dy = d.y - cy;
     d.k = k; d.delay = 0.08 + 0.5 * rand() * 0.6 + 0.3 * Math.min(1, Math.hypot(dx, dy) / spread);
@@ -144,62 +144,55 @@
     plane = { fw, dir: [(bx - ax) / len, (by - ay) / len] };
   };
 
-  // ---------- B: the boarding pass, drawn from the real pass's own boxes ----------
-  const buildB = () => {
-    const hb = hero.getBoundingClientRect(), main = pass.querySelector(".pass-main").getBoundingClientRect(), st = pass.querySelector(".pass-stub").getBoundingClientRect();
-    const narrow = W < 960;
-    cell = narrow ? 3 : 4;
-    const L = Math.floor(main.left - hb.left), T = Math.floor(main.top - hb.top), PW = Math.ceil(st.right - main.left), PH = Math.ceil(main.height);
-    const c = document.createElement("canvas"); c.width = PW; c.height = PH;
-    const x = c.getContext("2d");
-    const rel = (r) => [r.left - main.left, r.top - main.top, r.width, r.height];
-    // Ink on transparent: alpha is how dark each spot of the pass is.
-    const box = (r, a, rr) => { x.fillStyle = `rgba(0,0,0,${a})`; x.beginPath(); x.roundRect(...r, rr); x.fill(); };
-    const text = (el, a = 1) => {
-      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-      x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x.fillStyle = `rgba(0,0,0,${a})`; x.textBaseline = "alphabetic";
-      const m = x.measureText(el.textContent.trim());
-      x.fillText(el.textContent.trim(), r.left - main.left, r.top - main.top + (r.height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-    };
-    box(rel(main), 0.16, [20, 0, 0, 20]);
-    box(rel(st), 0.16, [0, 20, 20, 0]);
-    x.strokeStyle = "rgba(0,0,0,.55)"; x.lineWidth = 2;
-    x.beginPath(); x.roundRect(1, 1, PW - 2, PH - 2, 20); x.stroke();
-    x.setLineDash([5, 5]); x.beginPath(); x.moveTo(st.left - main.left, 4); x.lineTo(st.left - main.left, PH - 4); x.stroke(); x.setLineDash([]);
-    pass.querySelectorAll(".pass-route b, .pass-stub b").forEach((el) => text(el));
-    pass.querySelectorAll(".pass-top span, .pass-route span, .pass-fields small, .pass-stub small").forEach((el) => el.offsetWidth && text(el, 0.6));
-    pass.querySelectorAll(".pass-fields div").forEach((el) => { const s = el.lastChild; if (s?.nodeType === 3) { const r = document.createRange(); r.selectNode(s); const b = r.getBoundingClientRect(); x.font = `600 14px ${getComputedStyle(el).fontFamily}`; x.fillStyle = "#000"; x.fillText(s.textContent.trim(), b.left - main.left, b.bottom - main.top - 3); } });
-    const bc = pass.querySelector(".barcode").getBoundingClientRect();
-    for (let i = 0, X = bc.left - main.left; X < bc.right - main.left; i++) { const w = [2, 1, 3, 1][i % 4]; x.fillStyle = "#000"; x.fillRect(X, bc.top - main.top, w, bc.height); X += w + [2, 3, 1, 2][i % 4]; }
-    const rt = pass.querySelector(".pass-route svg").getBoundingClientRect();
-    x.fillStyle = "rgba(0,0,0,.7)";
-    for (let X = rt.left - main.left; X < rt.right - main.left - 8; X += 6) x.fillRect(X, rt.top - main.top + rt.height / 2 - 1, 3, 1.4);
-    const px = x.getImageData(0, 0, PW, PH).data;
-    dots = []; stub = [];
-    seed = 23;
-    const sx = st.left - main.left;
-    for (let gy = 0; gy * cell < PH; gy++) for (let gx = 0; gx * cell < PW; gx++) {
-      // Average darkness over the cell.
-      let a = 0, n = 0;
-      for (let yy = gy * cell; yy < Math.min(PH, gy * cell + cell); yy++) for (let xx = gx * cell; xx < Math.min(PW, gx * cell + cell); xx++) { a += px[(yy * PW + xx) * 4 + 3]; n++; }
-      a /= n * 255;
-      if (a < 0.05) continue;
-      const d = { x: L + gx * cell + cell / 2, y: T + gy * cell + cell / 2, dark: a, stub: gx * cell + cell / 2 > sx + 2 };
-      gatherFrom(d, L + PW / 2, T + PH / 2, PW * 0.5, narrow ? -40 : art.getBoundingClientRect().left - hb.left - 24);
-      (d.stub ? stub : dots).push(d);
-    }
-    dots.push(...stub);
-    plane = { route: [rt.left - hb.left, rt.right - hb.left, rt.top - hb.top + rt.height / 2], stubBox: [st.left - hb.left, st.top - hb.top, st.width, st.height] };
-  };
-
   const build = () => {
     const r = hero.getBoundingClientRect();
     dpr = Math.min(devicePixelRatio || 1, 2); W = Math.round(r.width); H = Math.round(r.height);
-    const k = W + "x" + H + root.dataset.theme;
+    // With motion the canvas is fixed to the screen, so the dots can leave the hero for the projects below.
+    const flow = !still;
+    VW = flow ? innerWidth : W; VH = flow ? innerHeight : H;
+    const k = W + "x" + H + "/" + VW + "x" + VH + root.dataset.theme;
     if (k === key) return;
-    key = k;
-    cv.width = W * dpr; cv.height = H * dpr;
-    (mode === "a" ? buildA : buildB)();
+    key = k; cards = null;
+    cv.width = VW * dpr; cv.height = VH * dpr;
+    buildA();
+  };
+
+  // Where each dot lands: a cell of the picture of one of the tiles in view once the projects reach the top of the
+  // screen. A tile gets dots in proportion to its size and how clearly it shows, and they keep the picture's tone.
+  const assign = () => {
+    const off = orb.getBoundingClientRect().top, list = [];
+    tiles.forEach((li) => {
+      const s = li.querySelector(".shot"), r = s.getBoundingClientRect();
+      if (r.top - off < innerHeight - 60 && r.width > 20) list.push({ s, r, img: s.querySelector("img") });
+    });
+    // One spacing for every tile, chosen so there is about one landing cell per dot.
+    const area = list.reduce((a, c) => a + c.r.width * c.r.height, 0), step = clamp(Math.sqrt(area / dots.length), 3.5, 8), T = [];
+    list.forEach((c, ci) => {
+      const cols = Math.max(2, Math.round(c.r.width / step)), rows = Math.max(2, Math.round(c.r.height / step));
+      c.cols = cols;
+      // The picture's tone, one sample per cell: bigger dots where it is lighter (the projects band is dark).
+      let tone = null;
+      try {
+        if (c.img?.complete && c.img.naturalWidth) {
+          const k = document.createElement("canvas"); k.width = cols; k.height = rows;
+          const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(c.img, 0, 0, cols, rows);
+          tone = x.getImageData(0, 0, cols, rows).data;
+        }
+      } catch {}
+      for (let i = 0; i < cols * rows; i++) {
+        const gx = i % cols, gy = Math.floor(i / cols), L = tone ? (tone[i * 4] * 0.3 + tone[i * 4 + 1] * 0.59 + tone[i * 4 + 2] * 0.11) / 255 : 0.4;
+        const u = (gx + 0.5) / cols, v = (gy + 0.5) / rows;
+        T.push({ c: ci, u, v, r: 0.2 + 0.7 * L, key: c.r.left + u * c.r.width + 0.3 * (c.r.top + v * c.r.height) });
+      }
+    });
+    // Neighbours stay neighbours: dots and landing cells are matched in the same left-to-right order. With more
+    // cells than dots some cells stay empty; with fewer, some dots share a cell.
+    T.sort((a, b) => a.key - b.key);
+    const order = dots.map((d, i) => i).sort((i, j) => (dots[i].x + 0.3 * dots[i].y) - (dots[j].x + 0.3 * dots[j].y));
+    let n0 = 1e9, n1 = -1e9;
+    for (const d of dots) { const v = d.x * plane.dir[0] + d.y * plane.dir[1]; d.along = v; if (v < n0) n0 = v; if (v > n1) n1 = v; }
+    order.forEach((di, k) => { const d = dots[di]; d.t = T[Math.floor(k * T.length / dots.length)]; d.ord = 0.75 * (n1 - d.along) / Math.max(1, n1 - n0) + 0.25 * d.k; });
+    cards = list;
   };
 
   const ink = () => getComputedStyle(root).getPropertyValue("--ink").trim();
@@ -216,15 +209,21 @@
       if (!p) buckets.set(kq, (p = new Path2D()));
       p.moveTo(x + r, y); p.arc(x, y, r, 0, 6.2832);
     };
-    // Scroll progress: from when the picture's top passes a quarter of the screen, over most of the hero's height.
-    const from = Math.max(0, art.getBoundingClientRect().top + scrollY - innerHeight * 0.25), sc = still ? 0 : clamp((scrollY - from) / Math.max(1, hero.offsetHeight * 0.9));
+    // The flow into the projects runs from when the whole picture is on screen (at once on a wide screen) until
+    // the projects reach the top of the screen.
+    const hb = hero.getBoundingClientRect(), flowOn = !still && orb && tiles.length;
+    const f0 = Math.max(0, art.getBoundingClientRect().bottom + scrollY - innerHeight);
+    const f = flowOn ? clamp((scrollY - f0) / Math.max(1, orb.getBoundingClientRect().top + scrollY - f0)) : 0;
+    if (flowOn) orb.style.setProperty("--arrive", smooth((f - 0.8) / 0.2).toFixed(3));
     const tt = still ? END : t;
     const INK = ink(), SIG = signal();
 
-    if (mode === "a") {
+    {
       const R = mul(rx(pitch), ry(yaw)), M = mul(R, BASE);
-      const lift = sc;
-      for (const d of dots) {
+      if (f > 0 && !cards) assign();
+      const rects = f > 0 ? cards.map((c) => c.s.getBoundingClientRect()) : null;
+      const [ux, uy] = plane.dir, climb = plane.fw * 0.16 * smooth(f / 0.3), fade = 1 - smooth((f - 0.88) / 0.12);
+      for (const d of fade > 0 ? dots : []) {
         // Turn: move each dot by how far its point moves under the cursor's extra rotation.
         const [px, py, pz] = d.p;
         let X = M[0] * px + M[1] * py + M[2] * pz, Y = M[3] * px + M[4] * py + M[5] * pz, Z = M[6] * px + M[7] * py + M[8] * pz;
@@ -246,60 +245,33 @@
           x += (d.ox * c - d.oy * s) * rest * rest; y += (d.ox * s + d.oy * c) * rest * rest;
           a = clamp(e * 2.2); r *= 0.45 + 0.55 * e;
         }
-        // Scroll: the dots lift off to the upper right and thin out, some sooner than others.
-        if (lift > 0) {
-          const qq = clamp(lift * 1.5 - d.k * 0.5), q2 = qq * qq;
-          const go = q2 * (0.5 + d.k) * plane.fw * 0.9;
-          x += go * plane.dir[0] - d.j * qq * 50 * plane.dir[1]; y += go * plane.dir[1] + d.j * qq * 50 * plane.dir[0];
-          a *= 1 - qq; r *= 1 - 0.4 * qq;
-        }
-        put(d.kind === 2 ? SIG : INK, a, x, y, r);
-      }
-    } else {
-      // B: dots gather into the pass, then the real pass fades in over them and they go.
-      const solid = still ? 1 : smooth((tt - 1.15) / 0.4), fly = still ? 1 : smooth((tt - 1.55) / 0.75), land = still ? 1 : smooth((tt - 2.25) / 0.3);
-      hero.style.setProperty("--hb-solid", solid.toFixed(3));
-      hero.style.setProperty("--route", fly.toFixed(3));
-      hero.style.setProperty("--land", land.toFixed(3));
-      const tear = sc > 0.004 && solid >= 1 && !pass.classList.contains("boarded") && !pass.classList.contains("flipped");
-      hero.classList.toggle("hb-torn", tear);
-      const PAPER = dark ? "#eceeea" : INK;
-      for (const d of dots) {
-        let x = d.x, y = d.y, a = 1 - solid, col = PAPER;
-        let r = cell * 0.5 * (dark ? 0.16 + 0.7 * (1 - d.dark) : 0.12 + 0.86 * d.dark);
-        if (d.stub && tear) {
-          // The stub, torn: it swings down and away from the perforation, then its dots scatter and thin out.
-          const [bx, by, , bh] = plane.stubBox, e1 = smooth(sc / 0.25), ang = e1 * 0.2, c = Math.cos(ang), s = Math.sin(ang);
-          const lx = x - bx, ly = y - (by + bh);
-          x = bx + lx * c - ly * s + e1 * 26; y = by + bh + lx * s + ly * c + e1 * 34;
-          const e2 = clamp((sc - 0.12) / 0.6 * 1.4 - d.k * 0.4), q2 = e2 * e2;
-          x += (d.ox * 0.9 + 40) * q2; y += (d.oy * 0.9 + 60) * q2;
-          a = 1 - e2; col = d.dark > 0.75 ? "#15171a" : SIG; r = cell * 0.5 * (d.dark > 0.75 ? 0.9 : 0.8);
-        } else if (solid >= 1) continue;
-        const e = still ? 1 : out3((tt - d.delay) / 1.2);
-        if (e < 1) {
-          const rest = 1 - e, ang = d.curl * rest * rest, c = Math.cos(ang), s = Math.sin(ang);
-          x += (d.ox * c - d.oy * s) * rest * rest; y += (d.ox * s + d.oy * c) * rest * rest;
-          a *= clamp(e * 2.2); r *= 0.45 + 0.55 * e;
+        if (flowOn) { x += hb.left; y += hb.top; }
+        let col = d.kind === 2 ? SIG : INK;
+        // Scroll: the airliner climbs along its nose, then from the nose back its dots peel off, arc over and pour
+        // down into the tiles, where they settle as the tile's picture.
+        if (f > 0) {
+          x += ux * climb; y += uy * climb;
+          const e = smooth((f - 0.02 - 0.56 * d.ord) / 0.4);
+          if (e > 0 && d.t) {
+            // A curve that leaves along the nose and comes down into the tile from above.
+            const tg = d.t, rc = rects[tg.c], tx = rc.left + tg.u * rc.width, ty = rc.top + tg.v * rc.height;
+            const ax = x + ux * 90, ay = y + uy * 90, bx = tx, by = ty - 0.35 * innerHeight, m = 1 - e;
+            x = m * m * m * x + 3 * m * m * e * ax + 3 * m * e * e * bx + e * e * e * tx;
+            y = m * m * m * y + 3 * m * m * e * ay + 3 * m * e * e * by + e * e * e * ty;
+            r += (tg.r * 0.5 * rc.width / cards[tg.c].cols - r) * e;
+            if (e > 0.5) col = INK;
+          }
+          a *= fade;
         }
         put(col, a, x, y, r);
       }
-      // The small dotted plane flies the route once, from DMO to PRD.
-      if (fly > 0 && fly < 1) {
-        const [x0, x1, yy] = plane.route, px = x0 + (x1 - x0) * fly, arc = Math.sin(fly * Math.PI) * -6;
-        for (const [u, v, r] of PLANE) put("#15171a", Math.min(1, fly * 6, (1 - fly) * 6), px + u * 1.25, yy + arc + v * 1.25, r);
-      }
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, VW, VH);
+    dirty = buckets.size > 0;
     for (const [kq, p] of buckets) { const [col, a] = kq.split("|"); ctx.globalAlpha = +a / 8; ctx.fillStyle = col; ctx.fill(p); }
     ctx.globalAlpha = 1;
   };
-  // A tiny airliner seen from above, nose to the right, as dots: [x, y, radius].
-  const PLANE = [];
-  for (let u = -8; u <= 8; u += 2) PLANE.push([u, 0, 1.3]);
-  for (let s = 1; s <= 4; s++) PLANE.push([1 - s * 1.2, -s * 2, 1.1], [1 - s * 1.2, s * 2, 1.1]);
-  for (let s = 1; s <= 2; s++) PLANE.push([-7 - s * 0.6, -s * 1.7, 1], [-7 - s * 0.6, s * 1.7, 1]);
 
   // ---------- the loop: runs during the opening and while the cursor turn settles, then stops ----------
   const frame = (now) => {
@@ -307,16 +279,17 @@
     const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
     lastNow = now;
     if (t0 < 0 && started) t0 = now / 1000;
-    t = frozen ? +at : t0 < 0 ? 0 : now / 1000 - t0;
+    t = t0 < 0 ? 0 : now / 1000 - t0;
     yaw = damp(yaw, tyaw, 3, dt); pitch = damp(pitch, tpitch, 3, dt);
     build();
     draw();
-    const settling = Math.abs(yaw - tyaw) + Math.abs(pitch - tpitch) > 0.0005;
-    if (!still && !frozen && visible && ((started && t < END + 0.1) || settling)) kick();
+    const settling = Math.abs(yaw - tyaw) + Math.abs(pitch - tpitch) > 0.0005 || now < recolour;
+    if (!still && visible && ((started && t < END + 0.1) || settling)) kick();
     else lastNow = 0;
   };
-  const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
-  const redraw = () => { if (t0 >= 0 || still || frozen) kick(); };
+  // Also once more after the hero has gone, to clear dots left on the fixed canvas by a fast scroll.
+  const kick = () => { if (!raf && (visible || dirty)) raf = requestAnimationFrame(frame); };
+  const redraw = () => { if (t0 >= 0 || still) kick(); };
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(hero);
   // The opening starts once the picture is on screen, which on a phone can be after a short scroll.
@@ -324,12 +297,59 @@
   addEventListener("scroll", redraw, { passive: true });
   addEventListener("resize", () => { key = ""; redraw(); });
   document.addEventListener("themechange", () => { key = ""; redraw(); });
-  pass?.addEventListener("click", () => setTimeout(redraw, 0));
-  hero.querySelectorAll("[data-pass]").forEach((b) => b.addEventListener("click", () => setTimeout(redraw, 0)));
-  if (mode === "a" && fine && !still) {
+  // The screen's colours ease over when a light or dark section takes over: keep the dots in step.
+  document.addEventListener("zonechange", () => { recolour = performance.now() + 800; redraw(); });
+  if (fine && !still) {
     addEventListener("pointermove", (e) => { tyaw = (e.clientX / innerWidth - 0.5) * 0.2; tpitch = (e.clientY / innerHeight - 0.5) * 0.1; kick(); }, { passive: true });
     document.addEventListener("pointerleave", () => { tyaw = tpitch = 0; kick(); });
   }
-  // Wait for the webfonts, so the pass in dots is drawn with the same letters as the real one.
+  // ---------- the footer: the same airliner in dots crosses once along the big name and climbs away ----------
+  const word = document.querySelector(".mega-word");
+  if (word && !still) {
+    const fc = document.createElement("canvas"), fx = fc.getContext("2d");
+    fc.className = "foot-canvas"; fc.setAttribute("aria-hidden", "true"); word.append(fc);
+    // Level flight, nose to the right, seen a little from above and from the front.
+    const POSE = mul(rx(0.42), ry(0.32));
+    const make = (len) => {
+      const c = len > 220 ? 3 : 2.5, S = model(clamp(len / 1000, 0.25, 0.5)), n = S.length / 7, cells = new Map();
+      for (let i = 0; i < n; i++) {
+        const o = i * 7, X = POSE[0] * S[o] + POSE[1] * S[o + 1] + POSE[2] * S[o + 2], Y = POSE[3] * S[o] + POSE[4] * S[o + 1] + POSE[5] * S[o + 2], Z = POSE[6] * S[o] + POSE[7] * S[o + 1] + POSE[8] * S[o + 2];
+        const p = F / (F - Z), k = Math.floor((X * p * len) / c) + "," + Math.floor((-Y * p * len) / c), was = cells.get(k);
+        if (!was || Z > was.z) cells.set(k, { z: Z, i });
+      }
+      const out = [];
+      for (const [k, { i }] of cells) {
+        const [gx, gy] = k.split(",").map(Number), o = i * 7, nx = S[o + 3], ny = S[o + 4], nz = S[o + 5];
+        let n0 = POSE[0] * nx + POSE[1] * ny + POSE[2] * nz, n1 = POSE[3] * nx + POSE[4] * ny + POSE[5] * nz, n2 = POSE[6] * nx + POSE[7] * ny + POSE[8] * nz;
+        if (n2 < 0) { n0 = -n0; n1 = -n1; n2 = -n2; }
+        let sh = 0.1 + 0.9 * Math.max(0, n0 * LIGHT[0] + n1 * LIGHT[1] + n2 * LIGHT[2]);
+        if (S[o + 6] === 1) sh *= 0.2; else if (S[o + 6] === 3) sh = 0.04;
+        out.push([gx * c + c / 2, gy * c + c / 2, c * 0.5 * (0.5 + 0.5 * sh), S[o + 6] === 2]);
+      }
+      return out;
+    };
+    let pts = null, t0 = 0;
+    const fly = (now) => {
+      const r = word.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height * 1.9), d = Math.min(devicePixelRatio || 1, 2);
+      if (fc.width !== W * d || fc.height !== H * d) { fc.width = W * d; fc.height = H * d; }
+      const len = clamp(W * 0.2, 120, 300);
+      pts ||= make(len);
+      const u = clamp((now - t0) / 3200), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      // Along the name at the height of its letters' tops, then up and away past its end.
+      const X = -len * 0.7 + (W + len * 1.4) * (0.15 * u + 0.85 * e), lift = Math.pow(clamp((u - 0.5) / 0.5), 2), Y = H * 0.34 - lift * H * 0.5;
+      const a = -Math.atan2(H * 0.5 * 2 * clamp((u - 0.5) / 0.5), (W + len * 1.4) * 2) * 2.4, ca = Math.cos(a), sa = Math.sin(a);
+      fx.setTransform(d, 0, 0, d, 0, 0); fx.clearRect(0, 0, W, H);
+      const INK = ink(), SIG = signal(), ink2 = new Path2D(), sig2 = new Path2D();
+      for (const [px, py, pr, fin] of pts) {
+        const x = X + px * ca - py * sa, y = Y + px * sa + py * ca, p = fin ? sig2 : ink2;
+        p.moveTo(x + pr, y); p.arc(x, y, pr, 0, 6.2832);
+      }
+      fx.fillStyle = INK; fx.fill(ink2); fx.fillStyle = SIG; fx.fill(sig2);
+      if (u < 1) requestAnimationFrame(fly); else fx.clearRect(0, 0, W, H);
+    };
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); t0 = performance.now(); requestAnimationFrame(fly); } }, { threshold: 0.9 }).observe(word);
+  }
+
+  // Start after the webfonts, so the layout the picture is fitted to has settled.
   (document.fonts?.ready || Promise.resolve()).then(kick);
 })();

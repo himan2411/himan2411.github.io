@@ -199,11 +199,6 @@ ul, ol { margin: 0; padding: 0; }
 @media (max-width: 860px) { .fde { grid-template-columns: 1fr; } }
 
 /* Principles */
-.principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; list-style: none; }
-.principles li { padding: 24px 0; }
-.principles h3 { font-size: 1.25rem; }
-.principles p { margin-top: 8px; color: var(--ink-2); }
-@media (max-width: 760px) { .principles { grid-template-columns: 1fr; } }
 
 
 /* About */
@@ -556,7 +551,7 @@ html:not(.js) .tl-panel[hidden] { display: grid; }
   @media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
     .tlp { view-timeline: --tlp; }
     .tlp::after { content: ""; display: block; height: calc(var(--n) * 50vh); }
-    .tlp > .tl { position: sticky; top: 88px; }
+    .tlp > .tl { position: sticky; top: max(88px, calc(50vh - 200px)); }
     .tlp-steps { display: grid; }
     .tlp-steps > .tl-panel { grid-area: 1 / 1; --o0: 0; --o1: 0; animation: tlp-step linear both; }
     .tlp-steps > .tl-panel:first-child { --o0: 1; }
@@ -716,33 +711,24 @@ html:not(.js) .pass-ctrl { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pass-inner, .pass-stub, .pass-stamp { transition: none; } }
 
-/* Review only: the two hero openings, ?hero=a (the airliner) and ?hero=b (the boarding pass), drawn in dots by
-   hero.js on this canvas. The headline comes in line by line with the picture; the buttons are there from the start. */
+/* The hero opening: the airliner, drawn in dots by hero.js on this canvas, takes the right side and a smaller pass
+   overlaps its lower edge. The headline comes in line by line with the picture; the buttons are there from the start.
+   Without JavaScript there is no canvas and the pass keeps its own place. */
 .hero { position: relative; }
 .hero-grid { position: relative; z-index: 1; }
 .hero-art { display: grid; position: relative; }
 .hero-canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-a .hero-canvas, .hero-b .hero-canvas { display: block; }
-.hero-b .hero-canvas { z-index: 2; }
-.hero-a .hero h1 > span, .hero-b .hero h1 > span { display: block; }
-/* A: the airliner takes the right side, and a smaller pass overlaps its lower edge. */
-.hero-a .hero-art::before { content: ""; aspect-ratio: 1 / 0.6; }
-.hero-a .pass-wrap { max-width: 360px; margin-top: -7%; justify-self: end; }
-@media (max-width: 960px) { .hero-a .pass-wrap { margin-top: 0; } }
-/* B: the real pass fades in over its dots, the route draws as the little plane flies it, and the stub turns
-   yellow when it lands. hero.js sets the three values; without it the pass shows after a moment. */
-.hero-b .pass, .hero-b .pass-ctrl { opacity: var(--hb-solid, 0); }
-.hero-b:not(.hb-js) .pass, .hero-b:not(.hb-js) .pass-ctrl { animation: hb-show .4s 2.5s both; }
-@keyframes hb-show { from { opacity: 0; } to { opacity: 1; } }
-.hero-b .pass-route svg { clip-path: inset(0 calc((1 - var(--route, 1)) * 100%) 0 0); }
-.hero-b .pass-stub { background: color-mix(in srgb, var(--signal) calc(var(--land, 1) * 100%), #fbfbf9); }
-.hb-torn .pass-stub { visibility: hidden; }
+.js .hero-canvas { display: block; }
+.js .hero h1 > span { display: block; }
+.js .hero-art::before { content: ""; aspect-ratio: 1 / 0.6; }
+.js .hero .pass-wrap { max-width: 360px; margin-top: -7%; justify-self: end; }
+@media (max-width: 960px) { .js .hero .pass-wrap { margin-top: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .js.hero-a .hero h1, .js.hero-b .hero h1, .js.hero-a .hero .hero-actions, .js.hero-b .hero .hero-actions, .js.hero-b .hero .pass-wrap { animation: none; }
-  .js.hero-a .hero h1 > span, .js.hero-b .hero h1 > span { animation: arrive .7s var(--ease) .15s both; }
-  .js.hero-a .hero h1 em, .js.hero-b .hero h1 em { animation: arrive .7s var(--ease) .5s both; }
-  .js.hero-a .hero .hero-lede, .js.hero-b .hero .hero-lede { animation: arrive .7s var(--ease) .85s both; }
-  .js.hero-a .hero .pass-wrap { animation: arrive .6s var(--ease) 1.8s both; }
+  .js .hero h1, .js .hero .hero-actions { animation: none; }
+  .js .hero h1 > span { animation: arrive .7s var(--ease) .15s both; }
+  .js .hero h1 em { animation: arrive .7s var(--ease) .5s both; }
+  .js .hero .hero-lede { animation: arrive .7s var(--ease) .85s both; }
+  .js .hero .pass-wrap { animation: arrive .6s var(--ease) 1.8s both; }
 }
 
 /* The airliner, taken apart. A step-through: as each part's line reaches the middle of the screen, that part
@@ -815,7 +801,7 @@ html:not(.js) .pass-ctrl { display: none; }
 .orb-head h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); }
 .orb-head p { margin-top: 16px; max-width: 32em; color: var(--ink-2); }
 .orb-ring { list-style: none; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
-.orb-ring a { display: grid; align-content: start; gap: 6px; height: 100%; padding: 10px 10px 18px; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: translate .25s var(--ease); }
+.orb-ring a { display: grid; align-content: start; gap: 6px; height: 100%; padding: 10px 10px 18px; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: translate .25s var(--ease), transform .35s var(--ease); }
 .orb-ring a:hover { translate: 0 -2px; text-decoration: none; }
 .orb-ring .shot { aspect-ratio: 16 / 10; margin-bottom: 6px; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
 .orb-ring .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
@@ -863,3 +849,191 @@ html:not(.js) .pass-ctrl { display: none; }
   .mega-word svg { width: 72px; }
 }
 .contact { padding-bottom: clamp(40px, 6vw, 72px); }
+
+/* ---------- Motion through the page ----------
+   Each section has one animated idea of its own; at most one main movement is on screen at a time. Everything
+   rests once it has arrived, and with reduced motion every piece shows its finished state. */
+
+/* Light and dark sections change over while scrolling: once a section reaches the middle of the screen, the whole
+   screen eases to its colours (motion.js sets data-zone; until then, and with reduced motion or without JavaScript,
+   each section simply has its own). The colour tokens are registered so they can be eased. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f1f2ef; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #fbfbf9; }
+@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #e5e7e3; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #15171a; }
+@property --ink-2 { syntax: "<color>"; inherits: true; initial-value: #3a3f46; }
+@property --ink-3 { syntax: "<color>"; inherits: true; initial-value: #555b63; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #d3d6d1; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #15171a; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #f1f2ef; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #e5e7e3; }
+@property --btn-bg { syntax: "<color>"; inherits: true; initial-value: #15171a; }
+@property --btn-ink { syntax: "<color>"; inherits: true; initial-value: #f1f2ef; }
+@property --viz-accent { syntax: "<color>"; inherits: true; initial-value: #15171a; }
+@property --viz-muted { syntax: "<color>"; inherits: true; initial-value: #a3a9b1; }
+:root.zoned { transition: --bg .45s var(--ease), --surface .45s var(--ease), --surface-2 .45s var(--ease), --ink .45s var(--ease), --ink-2 .45s var(--ease), --ink-3 .45s var(--ease), --line .45s var(--ease), --accent .45s var(--ease), --accent-ink .45s var(--ease), --accent-soft .45s var(--ease), --btn-bg .45s var(--ease), --btn-ink .45s var(--ease), --viz-accent .45s var(--ease), --viz-muted .45s var(--ease); }
+:root.zoned[data-zone="band"] {
+  color-scheme: dark;
+  --bg: #131518; --surface: #1c1f23; --surface-2: #24282d;
+  --ink: #eceeea; --ink-2: #c5c9cf; --ink-3: #a3a9b1; --line: #30353b;
+  --accent: #ffc72c; --accent-ink: #131518; --accent-soft: #2a2614;
+  --btn-bg: #ffc72c; --btn-ink: #131518;
+  --inv-bg: #24282d; --inv-ink: #eceeea; --inv-edge: #30353b;
+  --viz-accent: #ffc72c; --viz-muted: #5a6068;
+  --good: #5cc38a; --warn: #e5b04a; --bad: #f07a6e;
+  --shadow: 0 1px 1px rgb(0 0 0 / .2), 0 12px 28px -12px rgb(0 0 0 / .55);
+}
+:root.zoned[data-theme="dark"][data-zone="band"] { --bg: #1a1d21; --surface: #23272c; --surface-2: #2b3036; }
+:root.zoned .band { color-scheme: inherit; --bg: inherit; --surface: inherit; --surface-2: inherit; --ink: inherit; --ink-2: inherit; --ink-3: inherit; --line: inherit; --accent: inherit; --accent-ink: inherit; --accent-soft: inherit; --btn-bg: inherit; --btn-ink: inherit; --inv-bg: inherit; --inv-ink: inherit; --inv-edge: inherit; --viz-accent: inherit; --viz-muted: inherit; --good: inherit; --warn: inherit; --bad: inherit; --shadow: inherit; }
+
+/* The hero airliner's canvas is fixed to the screen, so its dots can pour into the project tiles below. */
+@media (prefers-reduced-motion: no-preference) { .js .hero-canvas { position: fixed; } }
+.orb-ring li { opacity: var(--arrive, 1); }
+.orb-live .orb-ring li { opacity: calc(var(--o, 1) * var(--arrive, 1)); }
+
+/* Headings come in line by line: the plain words with the block, the italic phrase just after. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal h2 > em, .js h2.reveal > em { display: inline-block; opacity: 0; translate: 0 .3em; transition: opacity .6s var(--ease) .24s, translate .6s var(--ease) .24s; }
+  .js .reveal.in h2 > em, .js h2.reveal.in > em { opacity: 1; translate: none; }
+}
+
+/* Why pilots stall. 33 small dotted planes stand on a field and 4 take off; the second figure is a split-flap
+   board that turns 17% into 42%; the four reasons are a departures board whose rows flip from the problem to what
+   is done about it. The markup is the finished picture, so without JavaScript or with reduced motion it simply shows. */
+.stall-stats { grid-auto-flow: row; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px clamp(28px, 5vw, 72px); align-items: center; }
+.field-wrap { grid-row: span 2; }
+.field { display: block; width: 100%; height: auto; overflow: visible; }
+.field use { fill: var(--viz-muted); }
+.field use.go { fill: var(--viz-accent); transform: translate(var(--dx), var(--dy)) rotate(-10deg) scale(1.12); transform-box: fill-box; transform-origin: 50% 50%; }
+.field-ground { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+@keyframes take-off {
+  from { transform: none; }
+  25% { transform: translate(16px, 0); }
+  to { transform: translate(var(--dx), var(--dy)) rotate(-10deg) scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .field-wrap:not(.in) .field use.go { transform: none; }
+  .js .field-wrap.in .field use.go { animation: take-off 1.6s cubic-bezier(.45, 0, .3, 1) var(--d, .3s) both; }
+}
+@media (max-width: 760px) { .stall-stats { grid-template-columns: 1fr; } .field-wrap { grid-row: auto; } }
+
+.flaps { display: inline-flex; gap: 4px; perspective: 400px; }
+.fl { position: relative; display: inline-grid; width: .78em; height: 1.12em; border-radius: 6px; background: var(--panel); color: #eceeea; line-height: 1.12em; text-align: center; font-size: .92em; }
+.fl > span { grid-area: 1 / 1; border-radius: inherit; background: inherit; backface-visibility: hidden; }
+.fl .t, .fl .ft { clip-path: inset(0 0 50% 0); }
+.fl .b, .fl .fb { clip-path: inset(50% 0 0 0); }
+.fl .ft { transform-origin: 50% 50%; }
+.fl .fb { transform-origin: 50% 50%; transform: rotateX(90deg); }
+.fl::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .5px); height: 1px; background: rgb(0 0 0 / .6); }
+
+.board { list-style: none; margin-top: 18px; padding: 6px clamp(12px, 2vw, 22px); border-radius: var(--r-lg); background: var(--panel); color: #eceeea; perspective: 1400px; }
+.board li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 12px; padding: 18px 0; border-top: 1px solid #30353b; }
+.board li:first-child { border-top: 0; }
+.bd-no { font: 500 0.8125rem/1.9 var(--font-mono); color: #a3a9b1; }
+.bd-faces { display: grid; transform-style: preserve-3d; }
+.bd-front, .bd-back { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-content: center; backface-visibility: hidden; }
+.bd-front { display: none; }
+.bd-front b { font: var(--display-weight) clamp(1.125rem, 2vw, 1.375rem)/1.3 var(--font-display); letter-spacing: -0.01em; }
+.bd-back h3 { grid-column: 1; font-size: 1.125rem; color: #eceeea; }
+.bd-back p { grid-column: 1; color: #c5c9cf; max-width: 46em; }
+.bd-st { grid-column: 2; grid-row: 1; align-self: start; font: 500 0.75rem/1.9 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #a3a9b1; }
+.bd-back .bd-st { color: #ffc72c; }
+@media (max-width: 600px) { .board li { grid-template-columns: 1fr; gap: 6px; } .bd-front, .bd-back { grid-template-columns: 1fr; } .bd-st { grid-column: 1; grid-row: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .bd-front { display: grid; }
+  .js .bd-back { transform: rotateX(180deg); }
+  .js .board.in li .bd-faces { animation: bd-flip .8s cubic-bezier(.5, 0, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .22s); }
+}
+@keyframes bd-flip { from { transform: rotateX(0); } to { transform: rotateX(180deg); } }
+
+/* Six weeks: a small plane rides the head of the route line as you scroll, and each stop's example builds itself
+   when the stop comes up (motion.js marks it .on): the spec types in, the counts run up, the eval turns from red to
+   green, the rollout bar fills and the handover list is ticked. Without motion each figure is simply finished. */
+.tl-route { position: relative; }
+.tl-plane { position: absolute; top: 9.5px; left: calc(100% - 100% / var(--n) + 15px); width: 26px; height: 22px; translate: -40% -50%; background: var(--accent); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 27'%3E%3Cg%3E%3Ccircle cx='13.2' cy='1.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='3.6' r='1.15'/%3E%3Ccircle cx='15.6' cy='3.6' r='1.15'/%3E%3Ccircle cx='15.6' cy='6' r='1.15'/%3E%3Ccircle cx='18' cy='6' r='1.15'/%3E%3Ccircle cx='18' cy='8.4' r='1.15'/%3E%3Ccircle cx='20.4' cy='8.4' r='1.15'/%3E%3Ccircle cx='20.4' cy='10.8' r='1.15'/%3E%3Ccircle cx='22.8' cy='10.8' r='1.15'/%3E%3Ccircle cx='1.2' cy='8.4' r='1.15'/%3E%3Ccircle cx='1.2' cy='10.8' r='1.15'/%3E%3Ccircle cx='3.6' cy='10.8' r='1.15'/%3E%3Ccircle cx='1.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='3.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='6' cy='13.2' r='1.15'/%3E%3Ccircle cx='8.4' cy='13.2' r='1.15'/%3E%3Ccircle cx='10.8' cy='13.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='15.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='18' cy='13.2' r='1.15'/%3E%3Ccircle cx='20.4' cy='13.2' r='1.15'/%3E%3Ccircle cx='22.8' cy='13.2' r='1.15'/%3E%3Ccircle cx='25.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='27.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='30' cy='13.2' r='1.15'/%3E%3Ccircle cx='1.2' cy='15.6' r='1.15'/%3E%3Ccircle cx='3.6' cy='15.6' r='1.15'/%3E%3Ccircle cx='1.2' cy='18' r='1.15'/%3E%3Ccircle cx='13.2' cy='25.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='22.8' r='1.15'/%3E%3Ccircle cx='15.6' cy='22.8' r='1.15'/%3E%3Ccircle cx='15.6' cy='20.4' r='1.15'/%3E%3Ccircle cx='18' cy='20.4' r='1.15'/%3E%3Ccircle cx='18' cy='18' r='1.15'/%3E%3Ccircle cx='20.4' cy='18' r='1.15'/%3E%3Ccircle cx='20.4' cy='15.6' r='1.15'/%3E%3Ccircle cx='22.8' cy='15.6' r='1.15'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 27'%3E%3Cg%3E%3Ccircle cx='13.2' cy='1.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='3.6' r='1.15'/%3E%3Ccircle cx='15.6' cy='3.6' r='1.15'/%3E%3Ccircle cx='15.6' cy='6' r='1.15'/%3E%3Ccircle cx='18' cy='6' r='1.15'/%3E%3Ccircle cx='18' cy='8.4' r='1.15'/%3E%3Ccircle cx='20.4' cy='8.4' r='1.15'/%3E%3Ccircle cx='20.4' cy='10.8' r='1.15'/%3E%3Ccircle cx='22.8' cy='10.8' r='1.15'/%3E%3Ccircle cx='1.2' cy='8.4' r='1.15'/%3E%3Ccircle cx='1.2' cy='10.8' r='1.15'/%3E%3Ccircle cx='3.6' cy='10.8' r='1.15'/%3E%3Ccircle cx='1.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='3.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='6' cy='13.2' r='1.15'/%3E%3Ccircle cx='8.4' cy='13.2' r='1.15'/%3E%3Ccircle cx='10.8' cy='13.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='15.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='18' cy='13.2' r='1.15'/%3E%3Ccircle cx='20.4' cy='13.2' r='1.15'/%3E%3Ccircle cx='22.8' cy='13.2' r='1.15'/%3E%3Ccircle cx='25.2' cy='13.2' r='1.15'/%3E%3Ccircle cx='27.6' cy='13.2' r='1.15'/%3E%3Ccircle cx='30' cy='13.2' r='1.15'/%3E%3Ccircle cx='1.2' cy='15.6' r='1.15'/%3E%3Ccircle cx='3.6' cy='15.6' r='1.15'/%3E%3Ccircle cx='1.2' cy='18' r='1.15'/%3E%3Ccircle cx='13.2' cy='25.2' r='1.15'/%3E%3Ccircle cx='13.2' cy='22.8' r='1.15'/%3E%3Ccircle cx='15.6' cy='22.8' r='1.15'/%3E%3Ccircle cx='15.6' cy='20.4' r='1.15'/%3E%3Ccircle cx='18' cy='20.4' r='1.15'/%3E%3Ccircle cx='18' cy='18' r='1.15'/%3E%3Ccircle cx='20.4' cy='18' r='1.15'/%3E%3Ccircle cx='20.4' cy='15.6' r='1.15'/%3E%3Ccircle cx='22.8' cy='15.6' r='1.15'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+@media (max-width: 760px) { .tl-plane { width: 20px; height: 17px; } }
+@keyframes tlp-fly { from { left: 15px; } to { left: calc(100% - 100% / var(--n) + 15px); } }
+@supports (view-timeline: --tlp) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
+    .tlp .tl-plane { animation: tlp-fly linear both; animation-timeline: --tlp; animation-range: contain; }
+  }
+}
+.rg { display: inline-grid; }
+.rg > span { grid-area: 1 / 1; }
+.rg .was { visibility: hidden; color: var(--bad); }
+.rg .now { color: var(--good); }
+.ro { padding: 0 12px 14px; }
+.ro-bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.ro-bar i { display: block; height: 100%; width: 34%; border-radius: inherit; background: var(--accent); }
+.ro-st { display: flex; justify-content: space-between; margin-top: 6px; font: 500 0.6875rem/1.2 var(--font-mono); color: var(--ink-3); }
+.ro-st b { font-weight: 500; }
+.ro-st b:nth-child(-n+2) { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .tlp .ty { display: inline-block; vertical-align: top; overflow: hidden; white-space: pre; width: 0; }
+  .js .tlp .on .ty { width: calc(var(--n) * 1ch); transition: width calc(var(--n) * 14ms) steps(var(--n)) calc(.15s + var(--k) * .45s); }
+  .js .tlp .rg .was { visibility: visible; }
+  .js .tlp .rg .now { visibility: hidden; }
+  .js .tlp .on .rg .was { animation: rg-out .5s .7s both; }
+  .js .tlp .on .rg .now { animation: rg-in .5s .7s both; }
+  .js .tlp .ro-bar i { width: 0; }
+  .js .tlp .on .ro-bar i { width: 34%; transition: width 1s cubic-bezier(.3, 0, .2, 1) .3s; }
+  .js .tlp .tick { opacity: 0; }
+  .js .tlp .on .tick { opacity: 1; transition: opacity .2s calc(.3s + var(--k) * .3s); }
+}
+@keyframes rg-out { from { visibility: visible; transform: none; } 50% { transform: rotateX(90deg); visibility: visible; } 51%, to { visibility: hidden; } }
+@keyframes rg-in { from, 49% { visibility: hidden; transform: rotateX(-90deg); } 50% { visibility: visible; transform: rotateX(-90deg); } to { visibility: visible; transform: none; } }
+
+/* The engagement: the four promises are stamped in one after another, like stamps in a passport. */
+.fde li strong { display: inline-block; width: fit-content; padding: 5px 12px 4px; border: 2px solid var(--accent); border-radius: 6px; outline: 1px solid var(--accent); outline-offset: 3px; color: var(--accent); font: 600 0.8125rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; rotate: var(--r, -2deg); margin: 4px 0 6px 4px; }
+.fde li:nth-child(2) strong { --r: 1.5deg; }
+.fde li:nth-child(3) strong { --r: -1deg; }
+.fde li:nth-child(4) strong { --r: 2.5deg; }
+@keyframes stamp { from { opacity: 0; scale: 1.7; } 65% { opacity: 1; scale: .96; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .fde li strong, .js .fde li span { opacity: 0; }
+  .js .fde.in li strong { animation: stamp .42s cubic-bezier(.55, 0, .7, .3) calc(.5s + var(--k) * .38s) both; }
+  .js .fde.in li span { opacity: 1; transition: opacity .4s calc(.75s + var(--k) * .38s); }
+  .js .fde li:nth-child(1) { --k: 0; } .js .fde li:nth-child(2) { --k: 1; } .js .fde li:nth-child(3) { --k: 2; } .js .fde li:nth-child(4) { --k: 3; }
+}
+
+/* The airliner: a part and its name light up together, from either side. */
+.plane-fig svg { touch-action: pan-y; cursor: grab; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.plane-fig svg.held { cursor: grabbing; transition: none; }
+.plane-fig { perspective: 1200px; }
+.pp.lit { stroke: var(--signal); fill: color-mix(in srgb, var(--signal) 22%, var(--surface)); }
+.plane-parts li { margin-inline: -12px; padding-inline: 12px; border-radius: var(--r-sm); transition: background .2s, opacity .3s; }
+.plane-parts li.lit { background: color-mix(in srgb, var(--signal) 12%, transparent); }
+.plane-parts li:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* Pick your problem: the plan reshuffles (a view transition, each line to the line in its place). */
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+.plans .plan:not([hidden]) li:nth-child(1) { view-transition-name: plan-1; }
+.plans .plan:not([hidden]) li:nth-child(2) { view-transition-name: plan-2; }
+.plans .plan:not([hidden]) li:nth-child(3) { view-transition-name: plan-3; }
+.plans .plan:not([hidden]) .see { view-transition-name: plan-see; }
+::view-transition-group(plan-2) { animation-delay: .05s; }
+::view-transition-group(plan-3) { animation-delay: .1s; }
+::view-transition-group(plan-see) { animation-delay: .15s; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+/* A project tile opens from its place: the tile grows into the page it links to (a cross-document view transition;
+   browsers without it just load the page). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .vt-tile { view-transition-name: tile; }
+}
+::view-transition-group(tile) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+.pass.held { cursor: grabbing; position: relative; z-index: 5; }
+.pass { transition: scale .25s var(--ease); }
+.pass.held { scale: 1.03; }
+.mega-word { position: relative; }
+.foot-canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 190%; pointer-events: none; }
+.orb-ring .shot { position: relative; }
+.orb-ring .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+#services { padding-bottom: clamp(56px, 6vw, 88px); }
+#start { padding-top: clamp(56px, 6vw, 88px); }
+/* In the dark theme the page is already near black: lift the board and the flaps a step so they still read as panels. */
+:root[data-theme="dark"] .board { background: #1f2327; }
+:root[data-theme="dark"] .fl { background: #2b3036; }

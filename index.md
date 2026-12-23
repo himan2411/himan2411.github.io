@@ -13,6 +13,20 @@ I join your team for about six weeks, put evals around the pilot, clear what blo
 
 A boarding pass for your pilot: from Demo to Production, gate week 6, boarding after evals. On its back, the checks it passed before boarding: evals in CI, guardrails, integration, monitoring, a runbook and a named owner.
 
+## Nine things I built. _Try one._
+
+The demos run on this site with invented data and say so.
+
+- [Project Knowledge graph over scattered documents **Problem.** Related work was spread over many document stores, and nobody could see who had done what. **Built.** One knowledge graph over those documents, with entities extracted and resolved across them. **Result.** People ask who already knows something and get the related work, the people who did it and the sources.](https://himan2411.github.io/demos/graphrag-knowledge-graph.html)
+- [Public benchmark GraphRAG against vector search **Problem.** When an answer needs two documents and the question names only one, does a graph walk find the second more often than vector search? **Built.** A public benchmark on 400 held-out HotpotQA questions over Wikipedia passages, free to rerun on a laptop. **Result.** Both passages in the top five for 322 of 400 questions with the graph, against 292 with vector search.](https://github.com/himan2411/graphrag-vs-vector-eval)
+- [Demo Agent eval harness **Problem.** A higher pass rate can hide a case that used to pass and now fails. **Built.** A harness that runs two agent versions over the same golden cases and compares them check by check. **Result.** On the invented sample it says “do not ship” and names the one case that regressed.](https://himan2411.github.io/demos/eval-harness.html)
+- [Demo Drift check **Problem.** A model can pass its evals and still score data that no longer looks like what it learned from. **Built.** A check that compares a baseline and a current sample column by column, by population stability index. **Result.** On the invented store data it flags the two columns that drifted and leaves the stable ones alone.](https://himan2411.github.io/demos/drift-check.html)
+- [Code Multi-agent coding setup **Problem.** Several coding agents in one repository step on each other and merge work nobody checked. **Built.** A lead agent briefs workers in isolated copies; a fresh reviewer checks every change until it finds nothing. **Result.** 471 briefed tasks from August to November 2026, each merge approved by a person.](https://github.com/himan2411/multi-agent-coding-case)
+- [Code Read-only MCP availability server **Problem.** An AI agent cannot read a booking business's services and open slots without scraping its pages. **Built.** A read-only MCP server for services, prices, open slots and policies. **Result.** Agents get answers from the source, and there is no write path to misuse.](https://himan2411.github.io/demos/mcp-availability-server.html)
+- [Demo Server log analyzer for AI crawlers **Problem.** Most sites cannot see which AI crawlers read them, or where those crawlers were blocked. **Built.** A log parser that runs in your browser; the log never leaves it. **Result.** On the sample log it shows which crawlers came, what they read and where they failed.](https://himan2411.github.io/demos/crawler-log-analyzer.html)
+- [Demo Pilot-to-production review **Problem.** A team often cannot say what stands between its pilot and production. **Built.** Fifteen weighted questions on ownership, data, evals, integration and operations. **Result.** A score and the first fixes to make, worked out in your browser; nothing is sent anywhere.](https://himan2411.github.io/demos/pilot-review.html)
+- [Playbook Forward-deployed engagement playbook **Problem.** An outside engineer can leave behind a system nobody on the team owns. **Built.** The plan I work to for six weeks: phases, guardrails and when I escalate. **Result.** A handover checklist your team signs before I leave.](https://himan2411.github.io/demos/fde-playbook.html)
+
 ## Most AI pilots _never ship._
 
 A demo proves the idea. Production needs a quality bar, real systems, real volume and an owner, and a pilot usually stalls on one of them.
@@ -58,23 +72,6 @@ A pilot that carries real users is built like an airliner: six parts, each check
 5. _5_ **Cockpit** Instruments: evals and monitoring your team reads on every flight.
 6. _6_ **Landing gear** Fallbacks: a safe way down when a call fails.
 
-## One engagement, _start to finish._
-
-Scope and price are agreed before we start. You keep the code, the evals and the runbook.
-
-### Your pilot works. _Let's ship it._
-
-About six weeks
-
-I join your team for a set period and get one ML or agent system into production. I work in your repositories, your data platform and your review process. When I leave, your team owns it and knows how it works.
-
-[Talk about a project](https://himan2411.github.io/#contact) [Read the playbook](https://himan2411.github.io/demos/fde-playbook.html)
-
-- **Scope it first** A written spec with the quality bar we both sign off, before any code.
-- **Build it in your stack** Python, Spark and Databricks for ML. Agent workflows with evaluations and guardrails.
-- **Prove it holds** Tests, evaluations and drift checks that run without me.
-- **Hand it over** Documentation and a walkthrough, so the system outlives the engagement.
-
 ## Six weeks, _with a visible end._
 
 The route from a written spec to a team that owns the system. Scroll, and each stop shows what happens there and an example of what you get.
@@ -119,9 +116,10 @@ Step 3 of 5 · Weeks 3 and 4
 
 Failure and edge cases join the golden set. Every external call gets a timeout, a fallback and a clear error. Cost and latency per task are measured against a budget.
 
-Fig. 3 · Budgets, an example
+Fig. 3 · Evals and budgets, an example
 
 ```
+eval run        49 of 52, above the bar
 cost per task   $0.004   (budget $0.01)
 p95 latency     2.1 s    (budget 3 s)
 steps per task  3        (budget 5)
@@ -160,6 +158,23 @@ Fig. 5 · Handover checklist, an example
 
 [Read the playbook](https://himan2411.github.io/demos/fde-playbook.html)
 
+## One engagement, _start to finish._
+
+Scope and price are agreed before we start. You keep the code, the evals and the runbook.
+
+### Your pilot works. _Let's ship it._
+
+About six weeks
+
+I join your team for a set period and get one ML or agent system into production. I work in your repositories, your data platform and your review process. When I leave, your team owns it and knows how it works.
+
+[Talk about a project](https://himan2411.github.io/#contact) [Read the playbook](https://himan2411.github.io/demos/fde-playbook.html)
+
+- **Scope it first** A written spec with the quality bar we both sign off, before any code.
+- **Build it in your stack** Python, Spark and Databricks for ML. Agent workflows with evaluations and guardrails.
+- **Prove it holds** Tests, evaluations and drift checks that run without me.
+- **Hand it over** Documentation and a walkthrough, so the system outlives the engagement.
+
 ## Pick the problem _you have._
 
 Each one gets a different first week.
@@ -171,20 +186,6 @@ My first week
 3. Ship the smallest production path with tests and evaluations around it.
 
 [Review your pilot](https://himan2411.github.io/demos/pilot-review.html)
-
-## Nine things I built. _Try one._
-
-The demos run on this site with invented data and say so.
-
-- [Project Knowledge graph over scattered documents **Problem.** Related work was spread over many document stores, and nobody could see who had done what. **Built.** One knowledge graph over those documents, with entities extracted and resolved across them. **Result.** People ask who already knows something and get the related work, the people who did it and the sources.](https://himan2411.github.io/demos/graphrag-knowledge-graph.html)
-- [Public benchmark GraphRAG against vector search **Problem.** When an answer needs two documents and the question names only one, does a graph walk find the second more often than vector search? **Built.** A public benchmark on 400 held-out HotpotQA questions over Wikipedia passages, free to rerun on a laptop. **Result.** Both passages in the top five for 322 of 400 questions with the graph, against 292 with vector search.](https://github.com/himan2411/graphrag-vs-vector-eval)
-- [Demo Agent eval harness **Problem.** A higher pass rate can hide a case that used to pass and now fails. **Built.** A harness that runs two agent versions over the same golden cases and compares them check by check. **Result.** On the invented sample it says “do not ship” and names the one case that regressed.](https://himan2411.github.io/demos/eval-harness.html)
-- [Demo Drift check **Problem.** A model can pass its evals and still score data that no longer looks like what it learned from. **Built.** A check that compares a baseline and a current sample column by column, by population stability index. **Result.** On the invented store data it flags the two columns that drifted and leaves the stable ones alone.](https://himan2411.github.io/demos/drift-check.html)
-- [Code Multi-agent coding setup **Problem.** Several coding agents in one repository step on each other and merge work nobody checked. **Built.** A lead agent briefs workers in isolated copies; a fresh reviewer checks every change until it finds nothing. **Result.** 471 briefed tasks from August to November 2026, each merge approved by a person.](https://github.com/himan2411/multi-agent-coding-case)
-- [Code Read-only MCP availability server **Problem.** An AI agent cannot read a booking business's services and open slots without scraping its pages. **Built.** A read-only MCP server for services, prices, open slots and policies. **Result.** Agents get answers from the source, and there is no write path to misuse.](https://himan2411.github.io/demos/mcp-availability-server.html)
-- [Demo Server log analyzer for AI crawlers **Problem.** Most sites cannot see which AI crawlers read them, or where those crawlers were blocked. **Built.** A log parser that runs in your browser; the log never leaves it. **Result.** On the sample log it shows which crawlers came, what they read and where they failed.](https://himan2411.github.io/demos/crawler-log-analyzer.html)
-- [Demo Pilot-to-production review **Problem.** A team often cannot say what stands between its pilot and production. **Built.** Fifteen weighted questions on ownership, data, evals, integration and operations. **Result.** A score and the first fixes to make, worked out in your browser; nothing is sent anywhere.](https://himan2411.github.io/demos/pilot-review.html)
-- [Playbook Forward-deployed engagement playbook **Problem.** An outside engineer can leave behind a system nobody on the team owns. **Built.** The plan I work to for six weeks: phases, guardrails and when I escalate. **Result.** A handover checklist your team signs before I leave.](https://himan2411.github.io/demos/fde-playbook.html)
 
 ## An engineer _inside your team._
 

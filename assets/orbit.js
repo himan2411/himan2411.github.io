@@ -16,6 +16,8 @@
     const go = () => { if (on && !id) { last = 0; id = requestAnimationFrame(frame); } };
     new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }, { rootMargin: "120px 0px" }).observe(el);
     addEventListener("resize", go);
+    // One frame at load, so the cards are already in place on the ring before the section comes near.
+    id = requestAnimationFrame(frame);
     return go;
   };
   // 0 when the tall section's top reaches the top of the screen, 1 when its bottom reaches the bottom.
@@ -36,6 +38,25 @@
     const setLive = () => { if (!orb.classList.toggle("orb-live", !still && innerWidth >= 760 && innerHeight >= 600)) cards.forEach((c) => c.removeAttribute("style")); };
     setLive();
     addEventListener("resize", setLive);
+    // The tile at the front comes alive: a short, silent recording of that demo working, played once each time
+    // it comes to the front (in the grid, once it is in view). Its still picture is the poster.
+    const front = (c, on) => {
+      if (still || on === !!c.dataset.live) return;
+      c.dataset.live = on ? "1" : "";
+      if (!on) return;
+      let v = c.querySelector("video");
+      if (!v) {
+        v = document.createElement("video");
+        Object.assign(v, { muted: true, playsInline: true, preload: "auto", src: c.dataset.preview, poster: c.querySelector("img").currentSrc });
+        v.setAttribute("aria-hidden", "true");
+        c.querySelector(".shot").append(v);
+      }
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    };
+    if (!still) cards.forEach((c) => {
+      if (c.dataset.preview) new IntersectionObserver(([e]) => { if (!orb.classList.contains("orb-live")) front(c, e.isIntersecting); }, { threshold: 0.7 }).observe(c);
+    });
     run(orb, (dt) => {
       if (!orb.classList.contains("orb-live")) return;
       const W = stage.clientWidth, H = stage.clientHeight;
@@ -53,6 +74,7 @@
         c.style.setProperty("--x", x.toFixed(1) + "px"); c.style.setProperty("--y", y.toFixed(1) + "px");
         c.style.setProperty("--s", s.toFixed(3)); c.style.setProperty("--o", (0.12 + 0.88 * Math.pow((z + 1) / 2, 1.4)).toFixed(3));
         c.style.setProperty("--z", z > 0 ? 3 + Math.round(z * 10) : 1);
+        if (c.dataset.preview) front(c, z > 0.96 && orb.getBoundingClientRect().top < innerHeight * 0.2);
       });
     });
   }

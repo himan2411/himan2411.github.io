@@ -28,7 +28,6 @@
     if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     d.dataset.theme = t;
     d.classList.add("js");
-    d.classList.add("hero-a");
   })();
 </script>
 <link rel="preload" href="assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -143,9 +142,9 @@
       Himanshu Surana
     </a>
     <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
       <li><a href="#stack">The system</a></li>
       <li><a href="#how">How it works</a></li>
-      <li><a href="#projects">Projects</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
@@ -198,6 +197,38 @@
     </div>
   </section>
 
+  <section class="orb band" id="projects" data-orbit aria-labelledby="projects-title">
+    <div class="orb-stage">
+      <div class="orb-head reveal">
+        <h2 id="projects-title">Nine things I built. <em>Try one.</em></h2>
+        <p>The demos run on this site with invented data and say so.</p>
+      </div>
+      <ul class="orb-ring">
+        <li><a href="demos/graphrag-knowledge-graph.html"><div class="shot"><img src="assets/shots/graphrag-knowledge-graph.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Project</span><span class="orb-t">Knowledge graph over scattered documents</span><span class="orb-d"><span><b>Problem.</b> Related work was spread over many document stores, and nobody could see who had done what.</span><span><b>Built.</b> One knowledge graph over those documents, with entities extracted and resolved across them.</span><span><b>Result.</b> People ask who already knows something and get the related work, the people who did it and the sources.</span></span></a></li>
+        <li><a href="https://github.com/himan2411/graphrag-vs-vector-eval"><div class="shot"><pre aria-hidden="true">graphrag-vs-vector-eval/
+  both passages found, of 400
+
+            vector   graph
+  top 2        191     192
+  top 5        292     322
+  top 10       331     371</pre></div><span class="label">Public benchmark</span><span class="orb-t">GraphRAG against vector search</span><span class="orb-d"><span><b>Problem.</b> When an answer needs two documents and the question names only one, does a graph walk find the second more often than vector search?</span><span><b>Built.</b> A public benchmark on 400 held-out HotpotQA questions over Wikipedia passages, free to rerun on a laptop.</span><span><b>Result.</b> Both passages in the top five for 322 of 400 questions with the graph, against 292 with vector search.</span></span></a></li>
+        <li data-preview="assets/shots/eval-harness.mp4"><a href="demos/eval-harness.html"><div class="shot"><img src="assets/shots/eval-harness.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Agent eval harness</span><span class="orb-d"><span><b>Problem.</b> A higher pass rate can hide a case that used to pass and now fails.</span><span><b>Built.</b> A harness that runs two agent versions over the same golden cases and compares them check by check.</span><span><b>Result.</b> On the invented sample it says “do not ship” and names the one case that regressed.</span></span></a></li>
+        <li><a href="demos/drift-check.html"><div class="shot"><img src="assets/shots/drift-check.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Drift check</span><span class="orb-d"><span><b>Problem.</b> A model can pass its evals and still score data that no longer looks like what it learned from.</span><span><b>Built.</b> A check that compares a baseline and a current sample column by column, by population stability index.</span><span><b>Result.</b> On the invented store data it flags the two columns that drifted and leaves the stable ones alone.</span></span></a></li>
+        <li><a href="https://github.com/himan2411/multi-agent-coding-case"><div class="shot"><pre aria-hidden="true">multi-agent-coding-case/
+  README.md
+  CASE.md
+  FAILURES.md
+  NUMBERS.md
+  scripts/
+    counts.sh
+    counts-check.sh</pre></div><span class="label">Code</span><span class="orb-t">Multi-agent coding setup</span><span class="orb-d"><span><b>Problem.</b> Several coding agents in one repository step on each other and merge work nobody checked.</span><span><b>Built.</b> A lead agent briefs workers in isolated copies; a fresh reviewer checks every change until it finds nothing.</span><span><b>Result.</b> 471 briefed tasks from August to November 2026, each merge approved by a person.</span></span></a></li>
+        <li><a href="demos/mcp-availability-server.html"><div class="shot"><img src="assets/shots/mcp-availability-server.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Code</span><span class="orb-t">Read-only MCP availability server</span><span class="orb-d"><span><b>Problem.</b> An AI agent cannot read a booking business's services and open slots without scraping its pages.</span><span><b>Built.</b> A read-only MCP server for services, prices, open slots and policies.</span><span><b>Result.</b> Agents get answers from the source, and there is no write path to misuse.</span></span></a></li>
+        <li><a href="demos/crawler-log-analyzer.html"><div class="shot"><img src="assets/shots/crawler-log-analyzer.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Server log analyzer for AI crawlers</span><span class="orb-d"><span><b>Problem.</b> Most sites cannot see which AI crawlers read them, or where those crawlers were blocked.</span><span><b>Built.</b> A log parser that runs in your browser; the log never leaves it.</span><span><b>Result.</b> On the sample log it shows which crawlers came, what they read and where they failed.</span></span></a></li>
+        <li><a href="demos/pilot-review.html"><div class="shot"><img src="assets/shots/pilot-review.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Pilot-to-production review</span><span class="orb-d"><span><b>Problem.</b> A team often cannot say what stands between its pilot and production.</span><span><b>Built.</b> Fifteen weighted questions on ownership, data, evals, integration and operations.</span><span><b>Result.</b> A score and the first fixes to make, worked out in your browser; nothing is sent anywhere.</span></span></a></li>
+        <li><a href="demos/fde-playbook.html"><div class="shot"><img src="assets/shots/fde-playbook.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Playbook</span><span class="orb-t">Forward-deployed engagement playbook</span><span class="orb-d"><span><b>Problem.</b> An outside engineer can leave behind a system nobody on the team owns.</span><span><b>Built.</b> The plan I work to for six weeks: phases, guardrails and when I escalate.</span><span><b>Result.</b> A handover checklist your team signs before I leave.</span></span></a></li>
+      </ul>
+    </div>
+  </section>
 
   <section class="section" id="stall" aria-labelledby="stall-title">
     <div class="wrap">
@@ -207,25 +238,26 @@
         </div>
         <p>A demo proves the idea. Production needs a quality bar, real systems, real volume and an owner, and a pilot usually stalls on one of them.</p>
       </div>
-      <div class="stats stagger">
-        <div class="stat">
+      <div class="stats stall-stats">
+        <div class="field-wrap reveal"><svg class="field" viewBox="0 0 384 172" aria-hidden="true"><defs><symbol id="dp" viewBox="0 0 31.2 26.4" overflow="visible"><circle cx="13.2" cy="1.2" r="1.05"/><circle cx="13.2" cy="3.6" r="1.05"/><circle cx="15.6" cy="3.6" r="1.05"/><circle cx="15.6" cy="6.0" r="1.05"/><circle cx="18.0" cy="6.0" r="1.05"/><circle cx="1.2" cy="8.4" r="1.05"/><circle cx="18.0" cy="8.4" r="1.05"/><circle cx="20.4" cy="8.4" r="1.05"/><circle cx="1.2" cy="10.8" r="1.05"/><circle cx="3.6" cy="10.8" r="1.05"/><circle cx="20.4" cy="10.8" r="1.05"/><circle cx="22.8" cy="10.8" r="1.05"/><circle cx="1.2" cy="13.2" r="1.05"/><circle cx="3.6" cy="13.2" r="1.05"/><circle cx="6.0" cy="13.2" r="1.05"/><circle cx="8.4" cy="13.2" r="1.05"/><circle cx="10.8" cy="13.2" r="1.05"/><circle cx="13.2" cy="13.2" r="1.05"/><circle cx="15.6" cy="13.2" r="1.05"/><circle cx="18.0" cy="13.2" r="1.05"/><circle cx="20.4" cy="13.2" r="1.05"/><circle cx="22.8" cy="13.2" r="1.05"/><circle cx="25.2" cy="13.2" r="1.05"/><circle cx="27.6" cy="13.2" r="1.05"/><circle cx="1.2" cy="15.6" r="1.05"/><circle cx="3.6" cy="15.6" r="1.05"/><circle cx="20.4" cy="15.6" r="1.05"/><circle cx="22.8" cy="15.6" r="1.05"/><circle cx="1.2" cy="18.0" r="1.05"/><circle cx="18.0" cy="18.0" r="1.05"/><circle cx="20.4" cy="18.0" r="1.05"/><circle cx="15.6" cy="20.4" r="1.05"/><circle cx="18.0" cy="20.4" r="1.05"/><circle cx="13.2" cy="22.8" r="1.05"/><circle cx="15.6" cy="22.8" r="1.05"/><circle cx="13.2" cy="25.2" r="1.05"/><circle cx="29.9" cy="13.2" r="1.05"/></symbol></defs><path class="field-ground" d="M4 108.5H380M4 138.5H380M4 168.5H380"/><use href="#dp" x="8" y="80" width="25.6" height="21.7"/><use href="#dp" x="42" y="80" width="25.6" height="21.7"/><use href="#dp" x="76" y="80" width="25.6" height="21.7"/><use href="#dp" x="110" y="80" width="25.6" height="21.7"/><use href="#dp" x="144" y="80" width="25.6" height="21.7"/><use href="#dp" x="178" y="80" width="25.6" height="21.7"/><use href="#dp" x="212" y="80" width="25.6" height="21.7"/><use href="#dp" x="246" y="80" width="25.6" height="21.7"/><use href="#dp" class="go" x="280" y="80" width="25.6" height="21.7" style="--dx:-30px;--dy:-74px;--d:.3s"/><use href="#dp" x="314" y="80" width="25.6" height="21.7"/><use href="#dp" x="348" y="80" width="25.6" height="21.7"/><use href="#dp" x="8" y="110" width="25.6" height="21.7"/><use href="#dp" x="42" y="110" width="25.6" height="21.7"/><use href="#dp" x="76" y="110" width="25.6" height="21.7"/><use href="#dp" class="go" x="110" y="110" width="25.6" height="21.7" style="--dx:60px;--dy:-76px;--d:.5s"/><use href="#dp" x="144" y="110" width="25.6" height="21.7"/><use href="#dp" x="178" y="110" width="25.6" height="21.7"/><use href="#dp" x="212" y="110" width="25.6" height="21.7"/><use href="#dp" x="246" y="110" width="25.6" height="21.7"/><use href="#dp" x="280" y="110" width="25.6" height="21.7"/><use href="#dp" x="314" y="110" width="25.6" height="21.7"/><use href="#dp" x="348" y="110" width="25.6" height="21.7"/><use href="#dp" x="8" y="140" width="25.6" height="21.7"/><use href="#dp" x="42" y="140" width="25.6" height="21.7"/><use href="#dp" x="76" y="140" width="25.6" height="21.7"/><use href="#dp" x="110" y="140" width="25.6" height="21.7"/><use href="#dp" x="144" y="140" width="25.6" height="21.7"/><use href="#dp" class="go" x="178" y="140" width="25.6" height="21.7" style="--dx:27px;--dy:-126px;--d:.42s"/><use href="#dp" x="212" y="140" width="25.6" height="21.7"/><use href="#dp" x="246" y="140" width="25.6" height="21.7"/><use href="#dp" x="280" y="140" width="25.6" height="21.7"/><use href="#dp" class="go" x="314" y="140" width="25.6" height="21.7" style="--dx:-9px;--dy:-116px;--d:.66s"/><use href="#dp" x="348" y="140" width="25.6" height="21.7"/></svg></div>
+        <div class="stat reveal">
           <p class="stat-num">4 of 33</p>
-          <p>AI proofs of concept reach production, on average, in large companies.</p>
-          <cite><a href="https://www.softwareseni.com/why-88-to-95-percent-of-enterprise-ai-pilots-never-reach-production/">IDC and Lenovo CIO playbook, 2025</a></cite>
+            <p>AI proofs of concept reach production, on average, in large companies.</p>
+            <cite><a href="https://www.softwareseni.com/why-88-to-95-percent-of-enterprise-ai-pilots-never-reach-production/">IDC and Lenovo CIO playbook, 2025</a></cite>
         </div>
-        <div class="stat">
-          <p class="stat-num">42%</p>
+        <div class="stat reveal">
+          <p class="stat-num" data-flap="17%">42%</p>
           <p>of companies abandoned most of their AI initiatives before production in 2025, up from 17% in 2024.</p>
           <cite><a href="https://www.spglobal.com/market-intelligence/en/news-insights/research/ai-experiences-rapid-adoption-but-with-mixed-outcomes-highlights-from-vote-ai-machine-learning">S&amp;P Global Market Intelligence, 2025</a></cite>
         </div>
       </div>
       <h3 class="sub-h">Where they stall, and what I do about it</h3>
-      <ul class="principles stagger">
-        <li><h3>Nobody can say if it is good enough</h3><p>I write the quality bar down with you and build a golden set from real cases, so the answer is a number. The evals run in CI from the first merge.</p></li>
-        <li><h3>It has never met the real systems</h3><p>I build the thinnest path through your actual systems first, reading before it may write, with a timeout and a fallback on every external call.</p></li>
-        <li><h3>Quality drops at real volume</h3><p>Failure and edge cases join the golden set as we find them, and the evals block any change that breaks a case that matters.</p></li>
-        <li><h3>Nobody owns it, or its cost</h3><p>An owner signs the spec before any code. Steps, tokens, cost and latency per task each get a budget, checked in CI and in production.</p></li>
-      </ul>
+      <ol class="board reveal" data-board>
+        <li style="--i:0"><span class="bd-no" aria-hidden="true">01</span><div class="bd-faces"><div class="bd-front" aria-hidden="true"><b>Nobody can say if it is good enough</b><span class="bd-st">Delayed</span></div><div class="bd-back"><h3>Nobody can say if it is good enough</h3><p>I write the quality bar down with you and build a golden set from real cases, so the answer is a number. The evals run in CI from the first merge.</p><span class="bd-st" aria-hidden="true">Boarding</span></div></div></li>
+        <li style="--i:1"><span class="bd-no" aria-hidden="true">02</span><div class="bd-faces"><div class="bd-front" aria-hidden="true"><b>It has never met the real systems</b><span class="bd-st">Delayed</span></div><div class="bd-back"><h3>It has never met the real systems</h3><p>I build the thinnest path through your actual systems first, reading before it may write, with a timeout and a fallback on every external call.</p><span class="bd-st" aria-hidden="true">Boarding</span></div></div></li>
+        <li style="--i:2"><span class="bd-no" aria-hidden="true">03</span><div class="bd-faces"><div class="bd-front" aria-hidden="true"><b>Quality drops at real volume</b><span class="bd-st">Delayed</span></div><div class="bd-back"><h3>Quality drops at real volume</h3><p>Failure and edge cases join the golden set as we find them, and the evals block any change that breaks a case that matters.</p><span class="bd-st" aria-hidden="true">Boarding</span></div></div></li>
+        <li style="--i:3"><span class="bd-no" aria-hidden="true">04</span><div class="bd-faces"><div class="bd-front" aria-hidden="true"><b>Nobody owns it, or its cost</b><span class="bd-st">Delayed</span></div><div class="bd-back"><h3>Nobody owns it, or its cost</h3><p>An owner signs the spec before any code. Steps, tokens, cost and latency per task each get a budget, checked in CI and in production.</p><span class="bd-st" aria-hidden="true">Boarding</span></div></div></li>
+      </ol>
     </div>
   </section>
 
@@ -271,7 +303,63 @@
     </div>
   </section>
 
-  <section class="section" id="services" aria-labelledby="services-title">
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="how-title">Six weeks, <em>with a visible end.</em></h2>
+        </div>
+        <p>The route from a written spec to a team that owns the system. Scroll, and each stop shows what happens there and an example of what you get.</p>
+      </div>
+      <div class="tlp" style="--n:5">
+        <div class="tl reveal">
+          <div class="tl-head"><h3 id="tl-fde-title">Forward-deployed sprint</h3><p>About six weeks, from a written spec to a team that owns the system.</p></div>
+          <div class="tl-route"><ol class="tl-track" aria-hidden="true"><li data-n="1" style="--i:1"><span class="tl-when">Week 0</span><span class="tl-name">Scope</span></li><li data-n="2" style="--i:2"><span class="tl-when">Weeks 1 and 2</span><span class="tl-name">Thin path</span></li><li data-n="3" style="--i:3"><span class="tl-when">Weeks 3 and 4</span><span class="tl-name">Harden</span></li><li data-n="4" style="--i:4"><span class="tl-when">Week 5</span><span class="tl-name">Roll out</span></li><li data-n="5" style="--i:5"><span class="tl-when">Week 6</span><span class="tl-name">Hand over</span></li></ol><span class="tl-plane" aria-hidden="true"></span></div>
+          <div class="tlp-steps">
+            <div class="tl-panel" style="--i:1">
+              <div><p class="label">Step 1 of 5 · Week 0</p><h4>Scope</h4><p>I read the code and the data with your team, write the spec and the quality bar, and name the owner who signs it off.</p></div>
+              <figure class="fig"><figcaption>Fig. 1 · Spec, an example</figcaption><pre><span class="ty" style="--n:53;--k:0">goal         route support tickets to the right queue</span>
+<span class="ty" style="--n:42;--k:1">quality bar  92% correct on the golden set</span>
+<span class="ty" style="--n:39;--k:2">owner        head of support operations</span>
+<span class="ty" style="--n:40;--k:3">out of scope refunds and account changes</span></pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:2">
+              <div><p class="label">Step 2 of 5 · Weeks 1 and 2</p><h4>Thin path</h4><p>The smallest path that works end to end on your real systems, read before write. Real cases go into a golden set, and the evals run in CI from the first merge.</p></div>
+              <figure class="fig"><figcaption>Fig. 2 · Eval run in CI, an example</figcaption><pre>golden set   <span data-count>40</span> cases
+passed       <span data-count>31</span>
+failed       <span data-count>9</span>  (6 routing, 3 escalation)
+result       below the bar, do not ship</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:3">
+              <div><p class="label">Step 3 of 5 · Weeks 3 and 4</p><h4>Harden</h4><p>Failure and edge cases join the golden set. Every external call gets a timeout, a fallback and a clear error. Cost and latency per task are measured against a budget.</p></div>
+              <figure class="fig"><figcaption>Fig. 3 · Evals and budgets, an example</figcaption><pre>eval run        <span class="rg"><span class="was" aria-hidden="true">31 of 40, below the bar</span><span class="now">49 of 52, above the bar</span></span>
+cost per task   $0.004   (budget $0.01)
+p95 latency     2.1 s    (budget 3 s)
+steps per task  3        (budget 5)
+all within budget</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:4">
+              <div><p class="label">Step 4 of 5 · Week 5</p><h4>Roll out</h4><p>It runs in shadow next to the current process, then takes a small share of real work. It widens only when the numbers hold.</p></div>
+              <figure class="fig"><figcaption>Fig. 4 · Shadow report, an example</figcaption><pre>tickets compared   500
+same decision      468
+different          32, all reviewed
+next step          10% of live traffic</pre><div class="ro" aria-hidden="true"><span class="ro-bar"><i></i></span><span class="ro-st"><b>shadow</b><b>10%</b><b>50%</b><b>all</b></span></div></figure>
+            </div>
+            <div class="tl-panel" style="--i:5">
+              <div><p class="label">Step 5 of 5 · Week 6</p><h4>Hand over</h4><p>Every doc is checked against the code, the runbook covers the failures we saw, and your team ships one change without me.</p></div>
+              <figure class="fig"><figcaption>Fig. 5 · Handover checklist, an example</figcaption><pre>[<span class="tick" style="--k:0">x</span>] docs checked against the code
+[<span class="tick" style="--k:1">x</span>] runbook for each failure seen
+[<span class="tick" style="--k:2">x</span>] evals block regressions in CI
+[<span class="tick" style="--k:3">x</span>] your team shipped a change alone</pre></figure>
+            </div>
+          </div>
+          <div class="tl-foot"><a class="see" href="demos/fde-playbook.html">Read the playbook <span class="arw" aria-hidden="true">→</span></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="services" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -296,61 +384,6 @@
     </div>
   </section>
 
-  <section class="section band" id="how" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div>
-          <h2 id="how-title">Six weeks, <em>with a visible end.</em></h2>
-        </div>
-        <p>The route from a written spec to a team that owns the system. Scroll, and each stop shows what happens there and an example of what you get.</p>
-      </div>
-      <div class="tlp" style="--n:5">
-        <div class="tl reveal">
-          <div class="tl-head"><h3 id="tl-fde-title">Forward-deployed sprint</h3><p>About six weeks, from a written spec to a team that owns the system.</p></div>
-          <ol class="tl-track" aria-hidden="true"><li data-n="1" style="--i:1"><span class="tl-when">Week 0</span><span class="tl-name">Scope</span></li><li data-n="2" style="--i:2"><span class="tl-when">Weeks 1 and 2</span><span class="tl-name">Thin path</span></li><li data-n="3" style="--i:3"><span class="tl-when">Weeks 3 and 4</span><span class="tl-name">Harden</span></li><li data-n="4" style="--i:4"><span class="tl-when">Week 5</span><span class="tl-name">Roll out</span></li><li data-n="5" style="--i:5"><span class="tl-when">Week 6</span><span class="tl-name">Hand over</span></li></ol>
-          <div class="tlp-steps">
-            <div class="tl-panel" style="--i:1">
-              <div><p class="label">Step 1 of 5 · Week 0</p><h4>Scope</h4><p>I read the code and the data with your team, write the spec and the quality bar, and name the owner who signs it off.</p></div>
-              <figure class="fig"><figcaption>Fig. 1 · Spec, an example</figcaption><pre>goal         route support tickets to the right queue
-quality bar  92% correct on the golden set
-owner        head of support operations
-out of scope refunds and account changes</pre></figure>
-            </div>
-            <div class="tl-panel" style="--i:2">
-              <div><p class="label">Step 2 of 5 · Weeks 1 and 2</p><h4>Thin path</h4><p>The smallest path that works end to end on your real systems, read before write. Real cases go into a golden set, and the evals run in CI from the first merge.</p></div>
-              <figure class="fig"><figcaption>Fig. 2 · Eval run in CI, an example</figcaption><pre>golden set   40 cases
-passed       31
-failed       9  (6 routing, 3 escalation)
-result       below the bar, do not ship</pre></figure>
-            </div>
-            <div class="tl-panel" style="--i:3">
-              <div><p class="label">Step 3 of 5 · Weeks 3 and 4</p><h4>Harden</h4><p>Failure and edge cases join the golden set. Every external call gets a timeout, a fallback and a clear error. Cost and latency per task are measured against a budget.</p></div>
-              <figure class="fig"><figcaption>Fig. 3 · Budgets, an example</figcaption><pre>cost per task   $0.004   (budget $0.01)
-p95 latency     2.1 s    (budget 3 s)
-steps per task  3        (budget 5)
-all within budget</pre></figure>
-            </div>
-            <div class="tl-panel" style="--i:4">
-              <div><p class="label">Step 4 of 5 · Week 5</p><h4>Roll out</h4><p>It runs in shadow next to the current process, then takes a small share of real work. It widens only when the numbers hold.</p></div>
-              <figure class="fig"><figcaption>Fig. 4 · Shadow report, an example</figcaption><pre>tickets compared   500
-same decision      468
-different          32, all reviewed
-next step          10% of live traffic</pre></figure>
-            </div>
-            <div class="tl-panel" style="--i:5">
-              <div><p class="label">Step 5 of 5 · Week 6</p><h4>Hand over</h4><p>Every doc is checked against the code, the runbook covers the failures we saw, and your team ships one change without me.</p></div>
-              <figure class="fig"><figcaption>Fig. 5 · Handover checklist, an example</figcaption><pre>[x] docs checked against the code
-[x] runbook for each failure seen
-[x] evals block regressions in CI
-[x] your team shipped a change alone</pre></figure>
-            </div>
-          </div>
-          <div class="tl-foot"><a class="see" href="demos/fde-playbook.html">Read the playbook <span class="arw" aria-hidden="true">→</span></a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="start" aria-labelledby="start-title">
     <div class="wrap starter">
       <div class="reveal">
@@ -364,40 +397,7 @@ next step          10% of live traffic</pre></figure>
     </div>
   </section>
 
-  <section class="orb band" id="projects" data-orbit aria-labelledby="projects-title">
-    <div class="orb-stage">
-      <div class="orb-head">
-        <h2 id="projects-title">Nine things I built. <em>Try one.</em></h2>
-        <p>The demos run on this site with invented data and say so.</p>
-      </div>
-      <ul class="orb-ring">
-        <li><a href="demos/graphrag-knowledge-graph.html"><div class="shot"><img src="assets/shots/graphrag-knowledge-graph.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Project</span><span class="orb-t">Knowledge graph over scattered documents</span><span class="orb-d"><span><b>Problem.</b> Related work was spread over many document stores, and nobody could see who had done what.</span><span><b>Built.</b> One knowledge graph over those documents, with entities extracted and resolved across them.</span><span><b>Result.</b> People ask who already knows something and get the related work, the people who did it and the sources.</span></span></a></li>
-        <li><a href="https://github.com/himan2411/graphrag-vs-vector-eval"><div class="shot"><pre aria-hidden="true">graphrag-vs-vector-eval/
-  both passages found, of 400
-
-            vector   graph
-  top 2        191     192
-  top 5        292     322
-  top 10       331     371</pre></div><span class="label">Public benchmark</span><span class="orb-t">GraphRAG against vector search</span><span class="orb-d"><span><b>Problem.</b> When an answer needs two documents and the question names only one, does a graph walk find the second more often than vector search?</span><span><b>Built.</b> A public benchmark on 400 held-out HotpotQA questions over Wikipedia passages, free to rerun on a laptop.</span><span><b>Result.</b> Both passages in the top five for 322 of 400 questions with the graph, against 292 with vector search.</span></span></a></li>
-        <li><a href="demos/eval-harness.html"><div class="shot"><img src="assets/shots/eval-harness.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Agent eval harness</span><span class="orb-d"><span><b>Problem.</b> A higher pass rate can hide a case that used to pass and now fails.</span><span><b>Built.</b> A harness that runs two agent versions over the same golden cases and compares them check by check.</span><span><b>Result.</b> On the invented sample it says “do not ship” and names the one case that regressed.</span></span></a></li>
-        <li><a href="demos/drift-check.html"><div class="shot"><img src="assets/shots/drift-check.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Drift check</span><span class="orb-d"><span><b>Problem.</b> A model can pass its evals and still score data that no longer looks like what it learned from.</span><span><b>Built.</b> A check that compares a baseline and a current sample column by column, by population stability index.</span><span><b>Result.</b> On the invented store data it flags the two columns that drifted and leaves the stable ones alone.</span></span></a></li>
-        <li><a href="https://github.com/himan2411/multi-agent-coding-case"><div class="shot"><pre aria-hidden="true">multi-agent-coding-case/
-  README.md
-  CASE.md
-  FAILURES.md
-  NUMBERS.md
-  scripts/
-    counts.sh
-    counts-check.sh</pre></div><span class="label">Code</span><span class="orb-t">Multi-agent coding setup</span><span class="orb-d"><span><b>Problem.</b> Several coding agents in one repository step on each other and merge work nobody checked.</span><span><b>Built.</b> A lead agent briefs workers in isolated copies; a fresh reviewer checks every change until it finds nothing.</span><span><b>Result.</b> 471 briefed tasks from August to November 2026, each merge approved by a person.</span></span></a></li>
-        <li><a href="demos/mcp-availability-server.html"><div class="shot"><img src="assets/shots/mcp-availability-server.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Code</span><span class="orb-t">Read-only MCP availability server</span><span class="orb-d"><span><b>Problem.</b> An AI agent cannot read a booking business's services and open slots without scraping its pages.</span><span><b>Built.</b> A read-only MCP server for services, prices, open slots and policies.</span><span><b>Result.</b> Agents get answers from the source, and there is no write path to misuse.</span></span></a></li>
-        <li><a href="demos/crawler-log-analyzer.html"><div class="shot"><img src="assets/shots/crawler-log-analyzer.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Server log analyzer for AI crawlers</span><span class="orb-d"><span><b>Problem.</b> Most sites cannot see which AI crawlers read them, or where those crawlers were blocked.</span><span><b>Built.</b> A log parser that runs in your browser; the log never leaves it.</span><span><b>Result.</b> On the sample log it shows which crawlers came, what they read and where they failed.</span></span></a></li>
-        <li><a href="demos/pilot-review.html"><div class="shot"><img src="assets/shots/pilot-review.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Pilot-to-production review</span><span class="orb-d"><span><b>Problem.</b> A team often cannot say what stands between its pilot and production.</span><span><b>Built.</b> Fifteen weighted questions on ownership, data, evals, integration and operations.</span><span><b>Result.</b> A score and the first fixes to make, worked out in your browser; nothing is sent anywhere.</span></span></a></li>
-        <li><a href="demos/fde-playbook.html"><div class="shot"><img src="assets/shots/fde-playbook.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Playbook</span><span class="orb-t">Forward-deployed engagement playbook</span><span class="orb-d"><span><b>Problem.</b> An outside engineer can leave behind a system nobody on the team owns.</span><span><b>Built.</b> The plan I work to for six weeks: phases, guardrails and when I escalate.</span><span><b>Result.</b> A handover checklist your team signs before I leave.</span></span></a></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" id="about" aria-labelledby="about-title">
+  <section class="section band" id="about" aria-labelledby="about-title">
     <div class="wrap about">
       <h2 id="about-title" class="about-head reveal">An engineer <em>inside your team.</em></h2>
       <div class="about-text reveal">
@@ -414,7 +414,7 @@ next step          10% of live traffic</pre></figure>
     </div>
   </section>
 
-  <section class="section band" id="fit" aria-labelledby="fit-title">
+  <section class="section" id="fit" aria-labelledby="fit-title">
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -443,7 +443,7 @@ next step          10% of live traffic</pre></figure>
     </div>
   </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="section band" id="faq" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -461,7 +461,7 @@ next step          10% of live traffic</pre></figure>
     </div>
   </section>
 
-  <section class="section band contact" id="contact" aria-labelledby="contact-title">
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <h2 id="contact-title">Tell me where your pilot <em>is stuck.</em></h2>
       <p class="contact-lede">Book an hour, or send two lines on what the pilot does and where it stops. I will reply with the first thing I would check.</p>
@@ -494,5 +494,6 @@ next step          10% of live traffic</pre></figure>
 <script src="assets/agent-view.js" defer></script>
 <script src="assets/orbit.js" defer></script>
 <script src="assets/hero.js" defer></script>
+<script src="assets/motion.js" defer></script>
 </body>
 </html>

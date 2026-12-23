@@ -1,0 +1,32 @@
+# Himanshu Surana, forward-deployed engineering
+
+> Data and ML engineer. I join engineering teams as a forward-deployed engineer to get one stuck ML or agent pilot into production, measured, and hand it over.
+
+## Service
+
+- Forward-deployed sprint: about six weeks inside a team to ship one stuck ML or agent pilot to production: a written spec and quality bar, evals in CI from the first merge, a shadow roll-out, and a handover the team owns.
+
+## Pages
+
+Each link goes to the markdown twin of the page. The HTML page lives at the same path with .html. Everything in one file: [llms-full.txt](https://himan2411.github.io/llms-full.txt)
+
+- [Home](https://himan2411.github.io/index.md): where pilots stall, the system taken apart, the six-week sprint, the work, FAQ and contact
+- [Agent eval harness](https://himan2411.github.io/demos/eval-harness.md): compare two agent versions on a golden set and catch regressions
+- [Drift check](https://himan2411.github.io/demos/drift-check.md): population stability index per feature
+- [Pilot-to-production review](https://himan2411.github.io/demos/pilot-review.md): fifteen questions for an ML or agent pilot
+- [Knowledge graph over scattered documents (GraphRAG)](https://himan2411.github.io/demos/graphrag-knowledge-graph.md): documents from many sources in one knowledge graph, with answers that cite their sources
+- [Forward-deployed engagement playbook](https://himan2411.github.io/demos/fde-playbook.md): phases, guardrails, escalation rules and handover
+- [Read-only MCP availability server](https://himan2411.github.io/demos/mcp-availability-server.md): working code that lets agents check a booking business's services, slots and policies, with no write path
+- [Server log analyzer for AI crawlers](https://himan2411.github.io/demos/crawler-log-analyzer.md): parses an access log in the browser and shows which crawlers came, what they read and where they were blocked
+
+## Code
+
+- [graphrag-vs-vector-eval](https://github.com/himan2411/graphrag-vs-vector-eval): a public benchmark of graph retrieval against vector search on 400 held-out HotpotQA questions (Wikipedia); both gold passages in the top five for 322 with the graph and 292 with vector search. Not a client result
+- [agent-ready-demo](https://github.com/himan2411/agent-ready-demo): the read-only MCP availability server
+- [multi-agent-coding-case](https://github.com/himan2411/multi-agent-coding-case): the multi-agent coding setup, a lead agent, isolated workers, a reviewer and merge gates
+
+## Contact
+
+- Book a call (60 minutes, Google Calendar): https://calendar.app.google/119TGLGYCB4zG3zE7
+- Email: reach.himanshu.surana@gmail.com
+- GitHub: https://github.com/himan2411

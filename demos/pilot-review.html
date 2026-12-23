@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot-to-production review | Himanshu Surana</title>
+<meta name="description" content="Fifteen questions on whether an ML or agent pilot is ready for production: ownership, data, evaluation, integration and operations. A score per area and the first fixes.">
+<link rel="canonical" href="https://himan2411.github.io/demos/pilot-review.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pilot-to-production review">
+<meta property="og:description" content="Fifteen questions on whether an ML or agent pilot is ready for production: ownership, data, evaluation, integration and operations. A score per area and the first fixes.">
+<meta property="og:url" content="https://himan2411.github.io/demos/pilot-review.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="pilot-review.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Pilot-to-production review",
+  "description": "Fifteen questions on whether an ML or agent pilot is ready for production: ownership, data, evaluation, integration and operations. A score per area and the first fixes.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/pilot-review.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Pilot-to-production review</h1>
+    <p>Most AI pilots work in a demo and stall before production. These are the questions I ask in the first week of an engagement. Answer them for your pilot.</p>
+    <p class="demo-banner"><strong>Demo</strong><span>A self-assessment, not an audit of your system. The weights are my judgment from delivery work, not a published standard. Answers stay in your browser.</span></p>
+  </div>
+  <div class="wrap layout">
+    <div class="score-layout">
+      <form class="panel" id="card" aria-label="Review questions"></form>
+      <aside class="panel result" aria-labelledby="res-title">
+        <h2 id="res-title">Readiness</h2>
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+            <circle class="fill" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 315" style="opacity:0" transform="rotate(-90 60 60)"/>
+            <text class="num" x="60" y="64" text-anchor="middle">0</text>
+            <text class="of" x="60" y="82" text-anchor="middle">of 100</text>
+          </svg>
+          <p id="verdict" aria-live="polite">Answer the questions to see your score.</p>
+        </div>
+        <ul class="areas" id="areas"></ul>
+        <h3>Fix these first</h3>
+        <ol class="todo" id="todo"><li class="empty">Answer a few questions to see your list.</li></ol>
+        <a class="btn btn-primary" href="../#contact">Talk about your pilot</a>
+      </aside>
+    </div>
+  </div>
+<script type="application/json" id="scorecard-data">{
+ "areas": [
+  {
+   "id": "own",
+   "name": "Problem and owner",
+   "note": "Does someone own the outcome?",
+   "qs": [
+    {
+     "q": "Is there one named owner who decides whether it works?",
+     "w": 3,
+     "fix": "Name one owner who signs off the quality bar."
+    },
+    {
+     "q": "Is the success measure written down, with today's baseline?",
+     "w": 3,
+     "fix": "Write the success measure and measure today's baseline first."
+    },
+    {
+     "q": "Do the people who will use it agree it solves their problem?",
+     "w": 2,
+     "fix": "Sit with the users and confirm the problem before building more."
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "name": "Data",
+   "note": "Is the pilot running on what production will see?",
+   "qs": [
+    {
+     "q": "Does the pilot run on the same data production will see?",
+     "w": 3,
+     "fix": "Run the pilot on production-shaped data, not a clean extract."
+    },
+    {
+     "q": "Does that data have an owner and a refresh schedule?",
+     "w": 2,
+     "fix": "Give the data pipeline an owner and a schedule."
+    },
+    {
+     "q": "Are access and privacy rules for the data agreed?",
+     "w": 2,
+     "fix": "Clear data access and privacy before the build, not after."
+    }
+   ]
+  },
+  {
+   "id": "eval",
+   "name": "Evaluation",
+   "note": "Can you tell a better version from a worse one?",
+   "qs": [
+    {
+     "q": "Is there a golden set of real cases with expected results?",
+     "w": 3,
+     "fix": "Collect real cases with expected outcomes as a golden set."
+    },
+    {
+     "q": "Do the evals run on every change and block regressions?",
+     "w": 2,
+     "fix": "Run the golden set on every change and block regressions."
+    },
+    {
+     "q": "Does the set include failure and edge cases as well as the happy path?",
+     "w": 2,
+     "fix": "Add failure and edge cases to the golden set."
+    }
+   ]
+  },
+  {
+   "id": "int",
+   "name": "Integration",
+   "note": "Does it work inside the real systems?",
+   "qs": [
+    {
+     "q": "Does it read from and write to the real systems, not copies?",
+     "w": 3,
+     "fix": "Connect to the real systems through their APIs, read path first."
+    },
+    {
+     "q": "Is there a fallback when the model or a tool fails?",
+     "w": 2,
+     "fix": "Add a fallback path and a clear error for each failure."
+    },
+    {
+     "q": "Do approvals fit how decisions are made today?",
+     "w": 1,
+     "fix": "Map who approves what, and build the approval step in."
+    }
+   ]
+  },
+  {
+   "id": "ops",
+   "name": "Operations",
+   "note": "Will it keep working after launch?",
+   "qs": [
+    {
+     "q": "Are cost and latency per task measured against a budget?",
+     "w": 2,
+     "fix": "Measure cost and latency per task and set a budget."
+    },
+    {
+     "q": "Is there monitoring for drift and quality after launch?",
+     "w": 2,
+     "fix": "Monitor inputs and outputs for drift, with alerts."
+    },
+    {
+     "q": "Is there a rollout plan: shadow run, small share, then everyone?",
+     "w": 2,
+     "fix": "Plan a shadow run, then a small rollout, then full use."
+    }
+   ]
+  }
+ ],
+ "start": "Answer the questions to see your score.",
+ "emptyList": "Answer a few questions to see your list.",
+ "none": "Nothing obvious. Plan a shadow run to confirm.",
+ "verdicts": {
+  "high": "Ready for a careful rollout. Watch the first weeks closely.",
+  "mid": "Close. Fix the list below before a wider rollout.",
+  "low": "Not ready for production yet. Start with the list below."
+ }
+}</script>
+<script src="scorecard.js"></script>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+</body>
+</html>

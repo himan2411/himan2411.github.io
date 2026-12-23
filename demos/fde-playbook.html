@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forward-deployed engagement playbook | Himanshu Surana</title>
+<meta name="description" content="How I run a six-week forward-deployed engagement to get one ML or agent system into production: phases, guardrails, escalation rules and the handover.">
+<link rel="canonical" href="https://himan2411.github.io/demos/fde-playbook.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Forward-deployed engagement playbook">
+<meta property="og:description" content="How I run a six-week forward-deployed engagement to get one ML or agent system into production: phases, guardrails, escalation rules and the handover.">
+<meta property="og:url" content="https://himan2411.github.io/demos/fde-playbook.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="fde-playbook.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "Forward-deployed engagement playbook",
+  "description": "How I run a six-week forward-deployed engagement to get one ML or agent system into production: phases, guardrails, escalation rules and the handover.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/fde-playbook.html"
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Forward-deployed engagement playbook</h1>
+    <p>How I take one ML or agent system from pilot to production inside your team, in about six weeks. Adjusted per project, but this is the shape.</p>
+    <p class="demo-banner"><strong>Playbook</strong><span>My working method, written down. Thresholds are agreed with you in week 0; nothing here is a client result.</span></p>
+  </div>
+  <nav class="wrap page-nav" aria-label="On this page"><a href="#phases">Phases</a><a href="#guardrails">Guardrails</a><a href="#escalation">Escalation</a><a href="#handover">Handover</a></nav>
+  <div class="wrap layout">
+    <section class="panel" id="phases" aria-labelledby="ph-title">
+      <h2 id="ph-title">Phases</h2>
+      <ol class="phases stagger">
+        <li class="phase"><p class="label">Week 0</p><h3>Scope</h3><ul class="ticks"><li>Read the code and the data with your team, in your repositories.</li><li>Write the spec and the quality bar, and name the owner who signs it off.</li><li>List the risks and what would stop the project.</li></ul><p class="artifacts"><span>Artifacts</span> Spec, quality bar, risk list</p></li>
+        <li class="phase"><p class="label">Weeks 1 and 2</p><h3>Thin path</h3><ul class="ticks"><li>Build the smallest path that works end to end on the real systems, read before write.</li><li>Collect real cases into a golden set.</li><li>Run the evals in CI from the first merge.</li></ul><p class="artifacts"><span>Artifacts</span> Working path, golden set, eval runner</p></li>
+        <li class="phase"><p class="label">Weeks 3 and 4</p><h3>Harden</h3><ul class="ticks"><li>Add failure and edge cases to the golden set.</li><li>Add fallbacks, timeouts and clear errors for every external call.</li><li>Measure cost and latency per task against a budget.</li></ul><p class="artifacts"><span>Artifacts</span> Fallbacks, budgets, monitoring</p></li>
+        <li class="phase"><p class="label">Week 5</p><h3>Roll out</h3><ul class="ticks"><li>Run in shadow next to the current process and compare outcomes.</li><li>Move a small share of real work to the new path.</li><li>Widen only when the numbers hold.</li></ul><p class="artifacts"><span>Artifacts</span> Shadow report, rollout plan</p></li>
+        <li class="phase"><p class="label">Week 6</p><h3>Hand over</h3><ul class="ticks"><li>Check every doc against the code.</li><li>Write the runbook for the failures we have seen.</li><li>Watch your team ship one change without me.</li></ul><p class="artifacts"><span>Artifacts</span> Docs, runbook, walkthrough</p></li>
+      </ol>
+    </section>
+    <section class="panel" id="guardrails" aria-labelledby="gr-title">
+      <h2 id="gr-title">Guardrails</h2>
+      <ul class="ticks">
+        <li>Read before write. Write actions come after the read path has run cleanly.</li>
+        <li>No silent fallbacks. Every failure says what failed and what happened next.</li>
+        <li>Every change goes through review by someone other than the author, human or agent.</li>
+        <li>Money, accounts and deletions need a person to approve.</li>
+        <li>Budgets on steps, tokens and cost per task, checked in CI and in production.</li>
+        <li>Secrets stay in the secret store, never in prompts or logs.</li>
+      </ul>
+    </section>
+    <section class="panel" id="escalation" aria-labelledby="es-title">
+      <h2 id="es-title">Escalation rules</h2>
+      <p>The trigger values are set with the owner in week 0, so the rules are decided before anyone is under pressure.</p>
+      <div class="table-wrap" style="margin-top:16px"><table class="data"><thead><tr><th scope="col">When</th><th scope="col">Then</th></tr></thead><tbody><tr><td>Golden-set pass rate falls below the agreed bar</td><td>Block the release until it is back</td></tr><tr><td>Any regression on a safety case</td><td>Block the release, fix first, add the case to the set</td></tr><tr><td>Handoffs to a person rise above the agreed share for a week</td><td>Review the scope with the owner</td></tr><tr><td>Cost per task above budget for three days</td><td>Alert the owner, look at prompts, tools and caching</td></tr><tr><td>A tool&#x27;s error rate jumps</td><td>Turn that tool off and fall back to the manual path</td></tr></tbody></table></div>
+    </section>
+    <section class="panel" id="handover" aria-labelledby="ho-title">
+      <h2 id="ho-title">Handover checklist</h2>
+      <p>Tick these off as you go. Your ticks are saved in this browser only.</p>
+      <p class="progress-note" aria-live="polite"><b id="ho-count">0</b> of 7 done</p>
+      <ul class="checklist"><li><label><input type="checkbox" data-key="h0"><span>Every doc checked against the current code</span></label></li><li><label><input type="checkbox" data-key="h1"><span>Runbook covers each failure seen in rollout</span></label></li><li><label><input type="checkbox" data-key="h2"><span>Evals run in CI and block regressions</span></label></li><li><label><input type="checkbox" data-key="h3"><span>Dashboards for quality, cost and latency have an owner</span></label></li><li><label><input type="checkbox" data-key="h4"><span>Secrets live in the secret store, never in prompts or logs</span></label></li><li><label><input type="checkbox" data-key="h5"><span>Your team shipped one change without me</span></label></li><li><label><input type="checkbox" data-key="h6"><span>A named owner for the system after I leave</span></label></li></ul>
+    </section>
+  </div>
+<script src="playbook.js"></script>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forward-deployed engineering: ship your stuck AI pilot | Himanshu Surana</title>
+<meta name="description" content="Your ML or agent pilot works in the demo and will not ship. I join your team for about six weeks, put evals around it, clear what blocks it and hand it over to the people who run it.">
+<link rel="canonical" href="https://himan2411.github.io/">
+<meta name="theme-color" content="#f1f2ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131518" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Forward-deployed engineering | Himanshu Surana">
+<meta property="og:description" content="Your ML or agent pilot works in the demo. I get it into production, measured, and hand it over.">
+<meta property="og:url" content="https://himan2411.github.io/">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="index.md" title="Markdown version">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+    d.classList.add("hero-a");
+  })();
+</script>
+<link rel="preload" href="assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://himan2411.github.io/#person",
+      "name": "Himanshu Surana",
+      "url": "https://himan2411.github.io/",
+      "jobTitle": "Forward-deployed engineer",
+      "email": "mailto:reach.himanshu.surana@gmail.com",
+      "sameAs": [
+        "https://github.com/himan2411"
+      ]
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://himan2411.github.io/#service",
+      "name": "Himanshu Surana, forward-deployed engineering",
+      "url": "https://himan2411.github.io/",
+      "founder": {
+        "@id": "https://himan2411.github.io/#person"
+      },
+      "areaServed": "Worldwide",
+      "description": "Forward-deployed engineering for ML and agent systems: I join a team for about six weeks and get one stuck pilot into production, with evaluations, guardrails and a handover.",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Engineering services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Forward-deployed sprint",
+              "description": "About six weeks inside your team to ship one ML or agent system to production: a written spec and quality bar, evals in CI from the first merge, a shadow roll-out, and a handover your team owns."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://himan2411.github.io/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does a forward-deployed engineer do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Works inside your team, on your systems, to get one ML or agent system into production. I scope it with you, build it in your stack, and hand it over with tests, evaluations and documentation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long does an engagement take?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About six weeks after a scoping week: two weeks to build the thinnest path that works end to end, two to harden it, one to roll it out and one to hand it over."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do you need from us?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Access to the code and the data, an owner who signs off the spec and the quality bar, and the engineers who will run the system after I leave."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is an eval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A fixed set of real cases with known right answers, scored automatically on every change. It turns a feeling that the new version is better into a number, and it blocks a release that breaks a case that matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when you leave?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your team owns the system. Every doc is checked against the code, the runbook covers the failures we saw, the evals block regressions in CI, and your team ships one change without me before I go."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which stacks do you work in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Python, Spark and Databricks for ML. Agent workflows with evaluations and guardrails, and MCP servers for tools. I work in your repositories and through your review process."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="./" aria-label="Himanshu Surana, forward-deployed engineering, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <ul class="nav-links">
+      <li><a href="#stack">The system</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hp-title">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="hp-title"><span>Your AI pilot works in the demo.</span> <em>I get it into production.</em></h1>
+        <p class="hero-lede">I join your team for about six weeks, put evals around the pilot, clear what blocks it, and hand it over to the people who will run it.</p>
+        <div class="hero-actions"><a class="btn btn-primary btn-lg" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a 60-minute call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a><a class="btn btn-lg" href="demos/pilot-review.html">Review your pilot</a></div>
+      </div>
+      <div class="hero-art">
+        <div class="pass-wrap" data-md-note="A boarding pass for your pilot: from Demo to Production, gate week 6, boarding after evals. On its back, the checks it passed before boarding: evals in CI, guardrails, integration, monitoring, a runbook and a named owner.">
+          <div class="pass" role="group" aria-roledescription="boarding pass" aria-label="Boarding pass for your pilot, from Demo to Production">
+            <div class="pass-inner">
+              <div class="pass-face pass-front">
+                <div class="pass-main">
+                  <div class="pass-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg><span>HS 06</span><span class="sp"></span><span>SIX WEEKS</span></div>
+                  <div class="pass-route">
+                    <div><b>DMO</b><span>Demo</span></div>
+                    <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7H92" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" fill="none" vector-effect="non-scaling-stroke"/><path d="M92 2L100 7L92 12" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+                    <div><b>PRD</b><span>Production</span></div>
+                  </div>
+                  <div class="pass-fields"><div><small>Passenger</small>Your pilot</div><div><small>Gate</small>Week 6</div><div><small>Boards</small>After evals</div></div>
+                  <div class="barcode" aria-hidden="true"></div>
+                  <span class="pass-stamp" aria-hidden="true">BOARDED</span>
+                </div>
+                <div class="pass-stub"><small>Admit one</small><b>PRD</b><small>Your half</small></div>
+              </div>
+              <div class="pass-face pass-back">
+                <h3>Checked <em>before boarding</em></h3>
+                <ul><li>Evals in CI</li><li>Guardrails</li><li>Integration</li><li>Monitoring</li><li>A runbook</li><li>A named owner</li></ul>
+                <p>Turn it back over to board.</p>
+              </div>
+            </div>
+          </div>
+          <div class="pass-ctrl"><button class="btn-s" type="button" data-pass="flip" aria-pressed="false">Turn it over</button><button class="btn-s" type="button" data-pass="board" aria-pressed="false">Tear the stub</button><span>or click the pass</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="stall" aria-labelledby="stall-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="stall-title">Most AI pilots <em>never ship.</em></h2>
+        </div>
+        <p>A demo proves the idea. Production needs a quality bar, real systems, real volume and an owner, and a pilot usually stalls on one of them.</p>
+      </div>
+      <div class="stats stagger">
+        <div class="stat">
+          <p class="stat-num">4 of 33</p>
+          <p>AI proofs of concept reach production, on average, in large companies.</p>
+          <cite><a href="https://www.softwareseni.com/why-88-to-95-percent-of-enterprise-ai-pilots-never-reach-production/">IDC and Lenovo CIO playbook, 2025</a></cite>
+        </div>
+        <div class="stat">
+          <p class="stat-num">42%</p>
+          <p>of companies abandoned most of their AI initiatives before production in 2025, up from 17% in 2024.</p>
+          <cite><a href="https://www.spglobal.com/market-intelligence/en/news-insights/research/ai-experiences-rapid-adoption-but-with-mixed-outcomes-highlights-from-vote-ai-machine-learning">S&amp;P Global Market Intelligence, 2025</a></cite>
+        </div>
+      </div>
+      <h3 class="sub-h">Where they stall, and what I do about it</h3>
+      <ul class="principles stagger">
+        <li><h3>Nobody can say if it is good enough</h3><p>I write the quality bar down with you and build a golden set from real cases, so the answer is a number. The evals run in CI from the first merge.</p></li>
+        <li><h3>It has never met the real systems</h3><p>I build the thinnest path through your actual systems first, reading before it may write, with a timeout and a fallback on every external call.</p></li>
+        <li><h3>Quality drops at real volume</h3><p>Failure and edge cases join the golden set as we find them, and the evals block any change that breaks a case that matters.</p></li>
+        <li><h3>Nobody owns it, or its cost</h3><p>An owner signs the spec before any code. Steps, tokens, cost and latency per task each get a budget, checked in CI and in production.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band plane-sec" id="stack" aria-labelledby="stack-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="stack-title">The system, <em>taken apart.</em></h2>
+        </div>
+        <p>A pilot that carries real users is built like an airliner: six parts, each checked before it flies, and your team owns every one when I leave.</p>
+      </div>
+      <div class="plane" data-plane>
+        <figure class="plane-fig" data-md-skip>
+            <svg viewBox="0 0 560 360" role="img" aria-label="An airliner seen from above, with its six parts pulled a short way apart">
+              <g class="pp" data-part="4" data-open="translate(-34px, -10px)"><path d="M124 158 L88 112 Q84 108 78 109 L74 110 L96 158 Z"/></g>
+              <g class="pp" data-part="4" data-open="translate(-34px, 10px)"><path d="M 124 202 L 88 248 Q 84 252 78 251 L 74 250 L 96 202 Z"/></g>
+              <g class="pp" data-part="2" data-open="translate(0px, -24px)"><path d="M362 158 L268 36 Q262 30 254 31 L240 34 L302 158 Z"/><path class="fine" d="M296 146 L256 66 M340 150 L276 66"/></g>
+              <g class="pp" data-part="2" data-open="translate(0px, 24px)"><path d="M 362 202 L 268 324 Q 262 330 254 329 L 240 326 L 302 202 Z"/><path class="fine" d="M 296 214 L 256 294 M 340 210 L 276 294"/></g>
+              <g class="pp" data-part="1" data-open="translate(70px, -18px)"><rect x="286" y="96" width="60" height="18" rx="9"/><path class="fine" d="M338 99v12 M300 99v12"/></g>
+              <g class="pp" data-part="1" data-open="translate(70px, 18px)"><rect x="286" y="246" width="60" height="18" rx="9"/><path class="fine" d="M338 249v12 M300 249v12"/></g>
+              <g class="pp" data-part="3" data-open="translate(0px, 0px)"><path d="M440 158 H120 C96 158 74 166 64 176 Q60 180 64 184 C74 194 96 202 120 202 H440 Z"/><path class="fine" d="M134 167h4 M146 167h4 M158 167h4 M170 167h4 M182 167h4 M194 167h4 M206 167h4 M218 167h4 M230 167h4 M242 167h4 M254 167h4 M266 167h4 M278 167h4 M290 167h4 M302 167h4 M314 167h4 M326 167h4 M338 167h4 M350 167h4 M362 167h4 M374 167h4 M386 167h4 M398 167h4 M410 167h4 M422 167h4" stroke-width="2.2"/><path class="fine" d="M150 160v5 M410 160v5"/></g>
+              <g class="pp" data-part="4" data-open="translate(-34px, 0px)"><path d="M60 180 L128 176.5 L128 183.5 Z"/></g>
+              <g class="pp" data-part="5" data-open="translate(26px, 0px)"><path d="M440 158 H456 C490 158 516 168 526 180 C516 192 490 202 456 202 H440 Z"/><path class="solid" d="M488 170 Q506 172 514 180 Q506 188 488 190 Q494 180 488 170 Z"/></g>
+              <g class="pp pp-gear" data-part="6" data-open="translate(0px, 0px)" data-closed="translate(0px, -24px)"><path d="M410 282V304M398 304H422M498 282V304"/><circle cx="398" cy="312" r="7"/><circle cx="422" cy="312" r="7"/><circle cx="498" cy="312" r="7"/></g>
+              <g class="pn-tag" data-part="1"><circle cx="428" cy="66" r="11"/><text x="428" y="70">1</text></g>
+              <g class="pn-tag" data-part="2"><circle cx="224" cy="40" r="11"/><text x="224" y="44">2</text></g>
+              <g class="pn-tag" data-part="3"><circle cx="200" cy="140" r="11"/><text x="200" y="144">3</text></g>
+              <g class="pn-tag" data-part="4"><circle cx="28" cy="92" r="11"/><text x="28" y="96">4</text></g>
+              <g class="pn-tag" data-part="5"><circle cx="546" cy="144" r="11"/><text x="546" y="148">5</text></g>
+              <g class="pn-tag" data-part="6"><circle cx="456" cy="296" r="11"/><text x="456" y="300">6</text></g>
+            </svg>
+          <figcaption>Scroll, and each part comes out in turn.</figcaption>
+        </figure>
+        <ol class="plane-parts">
+          <li><i>1</i><b>Engines</b><span>The model: the part that already worked in the demo.</span></li>
+          <li><i>2</i><b>Wings</b><span>Integration: what carries it on your real systems.</span></li>
+          <li><i>3</i><b>Fuselage</b><span>The product your users board: an app, an API or a queue.</span></li>
+          <li><i>4</i><b>Tail</b><span>Guardrails: limits on steps, cost and what it may do.</span></li>
+          <li><i>5</i><b>Cockpit</b><span>Instruments: evals and monitoring your team reads on every flight.</span></li>
+          <li><i>6</i><b>Landing gear</b><span>Fallbacks: a safe way down when a call fails.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="services-title">One engagement, <em>start to finish.</em></h2>
+        </div>
+        <p>Scope and price are agreed before we start. You keep the code, the evals and the runbook.</p>
+      </div>
+      <div class="fde reveal">
+        <div>
+          <h3>Your pilot works. <em>Let's ship it.</em></h3>
+          <p class="slot-row"><span class="tag">About six weeks</span></p>
+          <p>I join your team for a set period and get one ML or agent system into production. I work in your repositories, your data platform and your review process. When I leave, your team owns it and knows how it works.</p>
+          <div class="fde-actions"><a class="btn" href="#contact">Talk about a project</a><a class="see inv" href="demos/fde-playbook.html">Read the playbook <span class="arw" aria-hidden="true">→</span></a></div>
+        </div>
+        <ul>
+          <li><strong>Scope it first</strong><span>A written spec with the quality bar we both sign off, before any code.</span></li>
+          <li><strong>Build it in your stack</strong><span>Python, Spark and Databricks for ML. Agent workflows with evaluations and guardrails.</span></li>
+          <li><strong>Prove it holds</strong><span>Tests, evaluations and drift checks that run without me.</span></li>
+          <li><strong>Hand it over</strong><span>Documentation and a walkthrough, so the system outlives the engagement.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="how-title">Six weeks, <em>with a visible end.</em></h2>
+        </div>
+        <p>The route from a written spec to a team that owns the system. Scroll, and each stop shows what happens there and an example of what you get.</p>
+      </div>
+      <div class="tlp" style="--n:5">
+        <div class="tl reveal">
+          <div class="tl-head"><h3 id="tl-fde-title">Forward-deployed sprint</h3><p>About six weeks, from a written spec to a team that owns the system.</p></div>
+          <ol class="tl-track" aria-hidden="true"><li data-n="1" style="--i:1"><span class="tl-when">Week 0</span><span class="tl-name">Scope</span></li><li data-n="2" style="--i:2"><span class="tl-when">Weeks 1 and 2</span><span class="tl-name">Thin path</span></li><li data-n="3" style="--i:3"><span class="tl-when">Weeks 3 and 4</span><span class="tl-name">Harden</span></li><li data-n="4" style="--i:4"><span class="tl-when">Week 5</span><span class="tl-name">Roll out</span></li><li data-n="5" style="--i:5"><span class="tl-when">Week 6</span><span class="tl-name">Hand over</span></li></ol>
+          <div class="tlp-steps">
+            <div class="tl-panel" style="--i:1">
+              <div><p class="label">Step 1 of 5 · Week 0</p><h4>Scope</h4><p>I read the code and the data with your team, write the spec and the quality bar, and name the owner who signs it off.</p></div>
+              <figure class="fig"><figcaption>Fig. 1 · Spec, an example</figcaption><pre>goal         route support tickets to the right queue
+quality bar  92% correct on the golden set
+owner        head of support operations
+out of scope refunds and account changes</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:2">
+              <div><p class="label">Step 2 of 5 · Weeks 1 and 2</p><h4>Thin path</h4><p>The smallest path that works end to end on your real systems, read before write. Real cases go into a golden set, and the evals run in CI from the first merge.</p></div>
+              <figure class="fig"><figcaption>Fig. 2 · Eval run in CI, an example</figcaption><pre>golden set   40 cases
+passed       31
+failed       9  (6 routing, 3 escalation)
+result       below the bar, do not ship</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:3">
+              <div><p class="label">Step 3 of 5 · Weeks 3 and 4</p><h4>Harden</h4><p>Failure and edge cases join the golden set. Every external call gets a timeout, a fallback and a clear error. Cost and latency per task are measured against a budget.</p></div>
+              <figure class="fig"><figcaption>Fig. 3 · Budgets, an example</figcaption><pre>cost per task   $0.004   (budget $0.01)
+p95 latency     2.1 s    (budget 3 s)
+steps per task  3        (budget 5)
+all within budget</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:4">
+              <div><p class="label">Step 4 of 5 · Week 5</p><h4>Roll out</h4><p>It runs in shadow next to the current process, then takes a small share of real work. It widens only when the numbers hold.</p></div>
+              <figure class="fig"><figcaption>Fig. 4 · Shadow report, an example</figcaption><pre>tickets compared   500
+same decision      468
+different          32, all reviewed
+next step          10% of live traffic</pre></figure>
+            </div>
+            <div class="tl-panel" style="--i:5">
+              <div><p class="label">Step 5 of 5 · Week 6</p><h4>Hand over</h4><p>Every doc is checked against the code, the runbook covers the failures we saw, and your team ships one change without me.</p></div>
+              <figure class="fig"><figcaption>Fig. 5 · Handover checklist, an example</figcaption><pre>[x] docs checked against the code
+[x] runbook for each failure seen
+[x] evals block regressions in CI
+[x] your team shipped a change alone</pre></figure>
+            </div>
+          </div>
+          <div class="tl-foot"><a class="see" href="demos/fde-playbook.html">Read the playbook <span class="arw" aria-hidden="true">→</span></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="start" aria-labelledby="start-title">
+    <div class="wrap starter">
+      <div class="reveal">
+        <h2 id="start-title">Pick the problem <em>you have.</em></h2>
+        <p class="starter-lede">Each one gets a different first week.</p>
+      </div>
+      <div class="reveal">
+        <div class="chips" role="group" aria-label="Choose a problem"><button type="button" class="chip" data-plan="pilot" aria-pressed="true">Our AI pilot will not ship</button><button type="button" class="chip" data-plan="better" aria-pressed="false">We cannot tell if it is getting better</button><button type="button" class="chip" data-plan="drift" aria-pressed="false">Our model's numbers slipped</button></div>
+        <div class="plans" aria-live="polite"><p class="label">My first week</p><div class="plan" data-plan="pilot"><ol><li>Read the code and the data with your team, in your repositories.</li><li>Write the spec and the quality bar we both sign off.</li><li>Ship the smallest production path with tests and evaluations around it.</li></ol><a class="see" href="demos/pilot-review.html">Review your pilot <span class="arw" aria-hidden="true">→</span></a></div><div class="plan" data-plan="better" hidden><ol><li>Collect real cases with known right answers into a golden set.</li><li>Score the current version on it and write down the bar.</li><li>Run it in CI, so every change shows its score before it merges.</li></ol><a class="see" href="demos/eval-harness.html">Try the eval harness <span class="arw" aria-hidden="true">→</span></a></div><div class="plan" data-plan="drift" hidden><ol><li>Compare recent inputs with the training baseline, feature by feature.</li><li>Find out whether the data, the world or the pipeline changed.</li><li>Schedule the check, so the next drift raises an alert.</li></ol><a class="see" href="demos/drift-check.html">Try the drift check <span class="arw" aria-hidden="true">→</span></a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="orb band" id="projects" data-orbit aria-labelledby="projects-title">
+    <div class="orb-stage">
+      <div class="orb-head">
+        <h2 id="projects-title">Nine things I built. <em>Try one.</em></h2>
+        <p>The demos run on this site with invented data and say so.</p>
+      </div>
+      <ul class="orb-ring">
+        <li><a href="demos/graphrag-knowledge-graph.html"><div class="shot"><img src="assets/shots/graphrag-knowledge-graph.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Project</span><span class="orb-t">Knowledge graph over scattered documents</span><span class="orb-d"><span><b>Problem.</b> Related work was spread over many document stores, and nobody could see who had done what.</span><span><b>Built.</b> One knowledge graph over those documents, with entities extracted and resolved across them.</span><span><b>Result.</b> People ask who already knows something and get the related work, the people who did it and the sources.</span></span></a></li>
+        <li><a href="https://github.com/himan2411/graphrag-vs-vector-eval"><div class="shot"><pre aria-hidden="true">graphrag-vs-vector-eval/
+  both passages found, of 400
+
+            vector   graph
+  top 2        191     192
+  top 5        292     322
+  top 10       331     371</pre></div><span class="label">Public benchmark</span><span class="orb-t">GraphRAG against vector search</span><span class="orb-d"><span><b>Problem.</b> When an answer needs two documents and the question names only one, does a graph walk find the second more often than vector search?</span><span><b>Built.</b> A public benchmark on 400 held-out HotpotQA questions over Wikipedia passages, free to rerun on a laptop.</span><span><b>Result.</b> Both passages in the top five for 322 of 400 questions with the graph, against 292 with vector search.</span></span></a></li>
+        <li><a href="demos/eval-harness.html"><div class="shot"><img src="assets/shots/eval-harness.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Agent eval harness</span><span class="orb-d"><span><b>Problem.</b> A higher pass rate can hide a case that used to pass and now fails.</span><span><b>Built.</b> A harness that runs two agent versions over the same golden cases and compares them check by check.</span><span><b>Result.</b> On the invented sample it says “do not ship” and names the one case that regressed.</span></span></a></li>
+        <li><a href="demos/drift-check.html"><div class="shot"><img src="assets/shots/drift-check.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Drift check</span><span class="orb-d"><span><b>Problem.</b> A model can pass its evals and still score data that no longer looks like what it learned from.</span><span><b>Built.</b> A check that compares a baseline and a current sample column by column, by population stability index.</span><span><b>Result.</b> On the invented store data it flags the two columns that drifted and leaves the stable ones alone.</span></span></a></li>
+        <li><a href="https://github.com/himan2411/multi-agent-coding-case"><div class="shot"><pre aria-hidden="true">multi-agent-coding-case/
+  README.md
+  CASE.md
+  FAILURES.md
+  NUMBERS.md
+  scripts/
+    counts.sh
+    counts-check.sh</pre></div><span class="label">Code</span><span class="orb-t">Multi-agent coding setup</span><span class="orb-d"><span><b>Problem.</b> Several coding agents in one repository step on each other and merge work nobody checked.</span><span><b>Built.</b> A lead agent briefs workers in isolated copies; a fresh reviewer checks every change until it finds nothing.</span><span><b>Result.</b> 471 briefed tasks from August to November 2026, each merge approved by a person.</span></span></a></li>
+        <li><a href="demos/mcp-availability-server.html"><div class="shot"><img src="assets/shots/mcp-availability-server.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Code</span><span class="orb-t">Read-only MCP availability server</span><span class="orb-d"><span><b>Problem.</b> An AI agent cannot read a booking business's services and open slots without scraping its pages.</span><span><b>Built.</b> A read-only MCP server for services, prices, open slots and policies.</span><span><b>Result.</b> Agents get answers from the source, and there is no write path to misuse.</span></span></a></li>
+        <li><a href="demos/crawler-log-analyzer.html"><div class="shot"><img src="assets/shots/crawler-log-analyzer.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Server log analyzer for AI crawlers</span><span class="orb-d"><span><b>Problem.</b> Most sites cannot see which AI crawlers read them, or where those crawlers were blocked.</span><span><b>Built.</b> A log parser that runs in your browser; the log never leaves it.</span><span><b>Result.</b> On the sample log it shows which crawlers came, what they read and where they failed.</span></span></a></li>
+        <li><a href="demos/pilot-review.html"><div class="shot"><img src="assets/shots/pilot-review.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Demo</span><span class="orb-t">Pilot-to-production review</span><span class="orb-d"><span><b>Problem.</b> A team often cannot say what stands between its pilot and production.</span><span><b>Built.</b> Fifteen weighted questions on ownership, data, evals, integration and operations.</span><span><b>Result.</b> A score and the first fixes to make, worked out in your browser; nothing is sent anywhere.</span></span></a></li>
+        <li><a href="demos/fde-playbook.html"><div class="shot"><img src="assets/shots/fde-playbook.webp" alt="" width="800" height="500" loading="lazy" decoding="async"></div><span class="label">Playbook</span><span class="orb-t">Forward-deployed engagement playbook</span><span class="orb-d"><span><b>Problem.</b> An outside engineer can leave behind a system nobody on the team owns.</span><span><b>Built.</b> The plan I work to for six weeks: phases, guardrails and when I escalate.</span><span><b>Result.</b> A handover checklist your team signs before I leave.</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <h2 id="about-title" class="about-head reveal">An engineer <em>inside your team.</em></h2>
+      <div class="about-text reveal">
+        <p>I'm Himanshu Surana. I build data and ML systems, and I build with agents every day.</p>
+        <p>My background is data and ML engineering: production models on Databricks, pipelines that have to be right, and audits that check a model still does what the business signed off. That work taught me to distrust a number until I know how it was made.</p>
+        <p>A pilot is a demo until it is measured on cases it has not seen. I write that measurement first, build towards it, and leave it running in CI when I go.</p>
+      </div>
+      <div class="skills reveal">
+        <div><h3>ML engineering</h3><p>Databricks, Spark, clustering and forecasting models, drift audits.</p></div>
+        <div><h3>Agent systems</h3><p>Multi-agent workflows, reviewer agents, evaluations, MCP endpoints.</p></div>
+        <div><h3>Retrieval</h3><p>GraphRAG, entity extraction and resolution, vector search, retrieval evals.</p></div>
+        <div><h3>Measurement</h3><p>Golden sets, regression gates, cost and latency budgets, Python and SQL.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="fit" aria-labelledby="fit-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="fit-title">Who this is for, <em>and who it is not.</em></h2>
+        </div>
+        <p>Saying no early saves us both time.</p>
+      </div>
+      <div class="fit stagger">
+        <div class="fit-col yes">
+          <h3>A good fit</h3>
+          <ul>
+            <li>You have an ML or agent pilot that works, and a team that will own it.</li>
+            <li>You can give me access to the code, the data and the people who know them.</li>
+            <li>You want the quality bar written down before anything ships.</li>
+          </ul>
+        </div>
+        <div class="fit-col no">
+          <h3>Not a fit</h3>
+          <ul>
+            <li>You want an AI demo for a pitch, with no plan to run it in production.</li>
+            <li>You need a full-time hire.</li>
+            <li>You want someone outside your team to run the system for good.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <h2 id="faq-title">Questions <em>people ask me.</em></h2>
+        </div>
+      </div>
+      <div class="faq reveal">
+        <details><summary>What does a forward-deployed engineer do?</summary><p>Works inside your team, on your systems, to get one ML or agent system into production. I scope it with you, build it in your stack, and hand it over with tests, evaluations and documentation.</p></details>
+        <details><summary>How long does an engagement take?</summary><p>About six weeks after a scoping week: two weeks to build the thinnest path that works end to end, two to harden it, one to roll it out and one to hand it over.</p></details>
+        <details><summary>What do you need from us?</summary><p>Access to the code and the data, an owner who signs off the spec and the quality bar, and the engineers who will run the system after I leave.</p></details>
+        <details><summary>What is an eval?</summary><p>A fixed set of real cases with known right answers, scored automatically on every change. It turns a feeling that the new version is better into a number, and it blocks a release that breaks a case that matters.</p></details>
+        <details><summary>What happens when you leave?</summary><p>Your team owns the system. Every doc is checked against the code, the runbook covers the failures we saw, the evals block regressions in CI, and your team ships one change without me before I go.</p></details>
+        <details><summary>Which stacks do you work in?</summary><p>Python, Spark and Databricks for ML. Agent workflows with evaluations and guardrails, and MCP servers for tools. I work in your repositories and through your review process.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">Tell me where your pilot <em>is stuck.</em></h2>
+      <p class="contact-lede">Book an hour, or send two lines on what the pilot does and where it stops. I will reply with the first thing I would check.</p>
+      <div class="contact-actions">
+        <span class="copy-live sr-only" aria-live="polite"></span>
+        <a class="btn btn-primary btn-lg" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a 60-minute call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+        <a class="btn btn-lg" href="mailto:reach.himanshu.surana@gmail.com?subject=Our%20pilot%20will%20not%20ship">reach.himanshu.surana@gmail.com</a>
+        <button class="btn" type="button" data-copy-email="reach.himanshu.surana@gmail.com">Copy email</button>
+        <a class="btn" href="https://github.com/himan2411">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer mega band">
+  <div class="wrap mega-top">
+    <p class="mega-line">Six weeks from the demo <em>to production.</em></p>
+    <nav class="mega-cols" aria-label="Footer">
+      <div><p class="label">This site</p><ul><li><a href="#stall">Where pilots stall</a></li><li><a href="#how">The six weeks</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><p class="label">Try</p><ul><li><a href="demos/pilot-review.html">Review your pilot</a></li><li><a href="demos/eval-harness.html">The eval harness</a></li><li><a href="demos/fde-playbook.html">The engagement playbook</a></li></ul></div>
+      <div><p class="label">Elsewhere</p><ul><li><a href="https://github.com/himan2411">GitHub</a></li><li><a href="index.md">This page in Markdown</a></li></ul></div>
+    </nav>
+  </div>
+  <p class="mega-word" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width=".9"/><path d="M7 13H15M7 16.5H12.5"/><path d="M7 19.5V21M8.4 19.5V21M10.6 19.5V21M11.6 19.5V21M13.4 19.5V21M15 19.5V21" stroke-width=".7"/></g></svg><span>Himanshu Surana</span></p>
+  <div class="wrap mega-base"><p>© <span data-year>2026</span> Himanshu Surana</p><a href="#main">Back to top</a></div>
+</footer>
+
+<script src="assets/main.js" defer></script>
+<script src="assets/agent-view.js" defer></script>
+<script src="assets/orbit.js" defer></script>
+<script src="assets/hero.js" defer></script>
+</body>
+</html>

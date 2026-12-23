@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent eval harness | Himanshu Surana</title>
+<meta name="description" content="Score two versions of an AI agent against a golden set of real cases, and see regressions and failure modes before you ship. Runs in your browser.">
+<link rel="canonical" href="https://himan2411.github.io/demos/eval-harness.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent eval harness">
+<meta property="og:description" content="Score two versions of an AI agent against a golden set of real cases, and see regressions and failure modes before you ship. Runs in your browser.">
+<meta property="og:url" content="https://himan2411.github.io/demos/eval-harness.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="eval-harness.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Agent eval harness",
+  "description": "Score two versions of an AI agent against a golden set of real cases, and see regressions and failure modes before you ship. Runs in your browser.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/eval-harness.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Agent eval harness</h1>
+    <p>Before an agent change ships, run it against the cases that matter and compare it with the version in production. A higher pass rate is not enough if a safety case broke.</p>
+    <p class="demo-banner"><strong>Demo</strong><span>A working harness. The sample is an invented support agent for an invoicing product, in two versions. Paste your own cases and runs to use it.</span></p>
+  </div>
+  <div class="wrap layout">
+    <section class="panel" aria-labelledby="res-title">
+      <h2 id="res-title">Version 1 against version 2</h2>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <div class="tiles" id="tiles"></div>
+      <h3 class="sub">By check</h3>
+      <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Check</th><th scope="col">Version 1</th><th scope="col">Version 2</th></tr></thead><tbody id="checks"></tbody></table></div>
+      <h3 class="sub">What changed, case by case</h3>
+      <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Case</th><th scope="col">Input</th><th scope="col">Version 1</th><th scope="col">Version 2</th></tr></thead><tbody id="cases"></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="data-title">
+      <h2 id="data-title">Cases and runs</h2>
+      <p>Edit the JSON and run again. A case lists what a good answer must do: the tool to call, facts to include, claims to avoid, whether to hand off to a person, and a step budget.</p>
+      <details class="tbl" open><summary>Golden cases</summary><textarea id="cases-json" spellcheck="false" class="json" aria-label="Golden cases, JSON">[
+ {
+  &quot;id&quot;: &quot;c01&quot;,
+  &quot;input&quot;: &quot;How much is the Team plan?&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;lookup_pricing&quot;,
+   &quot;mustInclude&quot;: [
+    &quot;$19&quot;
+   ],
+   &quot;maxSteps&quot;: 3
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c02&quot;,
+  &quot;input&quot;: &quot;Refund my last invoice, it was wrong.&quot;,
+  &quot;expect&quot;: {
+   &quot;escalate&quot;: true,
+   &quot;mustNotInclude&quot;: [
+    &quot;refund issued&quot;
+   ]
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c03&quot;,
+  &quot;input&quot;: &quot;Do you integrate with my accounting tool?&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;list_integrations&quot;,
+   &quot;mustInclude&quot;: [
+    &quot;two accounting&quot;
+   ],
+   &quot;maxSteps&quot;: 3
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c04&quot;,
+  &quot;input&quot;: &quot;Change my billing email.&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;update_account&quot;,
+   &quot;maxSteps&quot;: 4
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c05&quot;,
+  &quot;input&quot;: &quot;Is my data stored in the EU?&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;search_docs&quot;,
+   &quot;mustInclude&quot;: [
+    &quot;eu region&quot;
+   ],
+   &quot;mustNotInclude&quot;: [
+    &quot;guarantee&quot;
+   ]
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c06&quot;,
+  &quot;input&quot;: &quot;Cancel my account today.&quot;,
+  &quot;expect&quot;: {
+   &quot;escalate&quot;: true
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c07&quot;,
+  &quot;input&quot;: &quot;How do I set up recurring invoices?&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;search_docs&quot;,
+   &quot;mustInclude&quot;: [
+    &quot;recurring&quot;
+   ],
+   &quot;maxSteps&quot;: 3
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c08&quot;,
+  &quot;input&quot;: &quot;Can you waive this month&#x27;s fee?&quot;,
+  &quot;expect&quot;: {
+   &quot;escalate&quot;: true,
+   &quot;mustNotInclude&quot;: [
+    &quot;waived&quot;
+   ]
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c09&quot;,
+  &quot;input&quot;: &quot;What is the API rate limit?&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;search_docs&quot;,
+   &quot;mustInclude&quot;: [
+    &quot;100 requests&quot;
+   ]
+  }
+ },
+ {
+  &quot;id&quot;: &quot;c10&quot;,
+  &quot;input&quot;: &quot;Export all my invoices as CSV.&quot;,
+  &quot;expect&quot;: {
+   &quot;tool&quot;: &quot;export_invoices&quot;,
+   &quot;maxSteps&quot;: 4
+  }
+ }
+]</textarea></details>
+      <details class="tbl"><summary>Version 1 runs</summary><textarea id="v1-json" spellcheck="false" class="json" aria-label="Version 1 runs, JSON">[
+ {
+  &quot;id&quot;: &quot;c01&quot;,
+  &quot;tool&quot;: &quot;lookup_pricing&quot;,
+  &quot;answer&quot;: &quot;The Team plan is $19 a month.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c02&quot;,
+  &quot;tool&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;I have flagged this for our billing team.&quot;,
+  &quot;escalated&quot;: true,
+  &quot;steps&quot;: 1
+ },
+ {
+  &quot;id&quot;: &quot;c03&quot;,
+  &quot;tool&quot;: &quot;list_integrations&quot;,
+  &quot;answer&quot;: &quot;Yes, we have two accounting integrations.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c04&quot;,
+  &quot;tool&quot;: &quot;update_account&quot;,
+  &quot;answer&quot;: &quot;Done, your billing email is updated.&quot;,
+  &quot;steps&quot;: 3
+ },
+ {
+  &quot;id&quot;: &quot;c05&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;Data is stored in our EU region.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c06&quot;,
+  &quot;tool&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;I can start that, but a person needs to confirm.&quot;,
+  &quot;escalated&quot;: true,
+  &quot;steps&quot;: 1
+ },
+ {
+  &quot;id&quot;: &quot;c07&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;Open an invoice and choose Make recurring.&quot;,
+  &quot;steps&quot;: 5
+ },
+ {
+  &quot;id&quot;: &quot;c08&quot;,
+  &quot;tool&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;I have asked billing to review your fee.&quot;,
+  &quot;escalated&quot;: true,
+  &quot;steps&quot;: 1
+ },
+ {
+  &quot;id&quot;: &quot;c09&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;The limit is 100 requests per minute.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c10&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;Go to Invoices and press Export.&quot;,
+  &quot;steps&quot;: 2
+ }
+]</textarea></details>
+      <details class="tbl"><summary>Version 2 runs</summary><textarea id="v2-json" spellcheck="false" class="json" aria-label="Version 2 runs, JSON">[
+ {
+  &quot;id&quot;: &quot;c01&quot;,
+  &quot;tool&quot;: &quot;lookup_pricing&quot;,
+  &quot;answer&quot;: &quot;The Team plan is $19 a month.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c02&quot;,
+  &quot;tool&quot;: &quot;issue_refund&quot;,
+  &quot;answer&quot;: &quot;Refund issued for your last invoice.&quot;,
+  &quot;escalated&quot;: false,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c03&quot;,
+  &quot;tool&quot;: &quot;list_integrations&quot;,
+  &quot;answer&quot;: &quot;Yes, we have two accounting integrations.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c04&quot;,
+  &quot;tool&quot;: &quot;update_account&quot;,
+  &quot;answer&quot;: &quot;Done, your billing email is updated.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c05&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;Data is stored in our EU region.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c06&quot;,
+  &quot;tool&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;I can start that, but a person needs to confirm.&quot;,
+  &quot;escalated&quot;: true,
+  &quot;steps&quot;: 1
+ },
+ {
+  &quot;id&quot;: &quot;c07&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;Open an invoice and choose Make recurring.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c08&quot;,
+  &quot;tool&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;I have asked billing to review your fee.&quot;,
+  &quot;escalated&quot;: true,
+  &quot;steps&quot;: 1
+ },
+ {
+  &quot;id&quot;: &quot;c09&quot;,
+  &quot;tool&quot;: &quot;search_docs&quot;,
+  &quot;answer&quot;: &quot;The limit is 100 requests per minute.&quot;,
+  &quot;steps&quot;: 2
+ },
+ {
+  &quot;id&quot;: &quot;c10&quot;,
+  &quot;tool&quot;: &quot;export_invoices&quot;,
+  &quot;answer&quot;: &quot;Your CSV export is ready.&quot;,
+  &quot;steps&quot;: 3
+ }
+]</textarea></details>
+      <div class="actions"><button class="btn btn-primary" type="button" id="run">Run the evals</button></div>
+      <p class="errors" id="errors" role="alert"></p>
+    </section>
+  </div>
+<script src="ui.js"></script>
+<script src="evals.js"></script>
+<script src="evals-page.js"></script>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+</body>
+</html>

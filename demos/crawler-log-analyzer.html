@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server log analyzer for AI crawlers | Himanshu Surana</title>
+<meta name="description" content="Paste or load your web server access log and see which AI crawlers visit, which pages they read, and where they are blocked. Runs in your browser.">
+<link rel="canonical" href="https://himan2411.github.io/demos/crawler-log-analyzer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Server log analyzer for AI crawlers">
+<meta property="og:description" content="Paste or load your web server access log and see which AI crawlers visit, which pages they read, and where they are blocked. Runs in your browser.">
+<meta property="og:url" content="https://himan2411.github.io/demos/crawler-log-analyzer.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="crawler-log-analyzer.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Server log analyzer for AI crawlers",
+  "description": "Paste or load your web server access log and see which AI crawlers visit, which pages they read, and where they are blocked. Runs in your browser.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/crawler-log-analyzer.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Server log analyzer for AI crawlers</h1>
+    <p>Find out whether AI crawlers can reach you, which pages they read, and where they hit blocks or errors. Paste a log or load the sample.</p>
+    <p class="demo-banner"><strong>Demo</strong><span>A working tool. The sample log is invented. Your log is read in your browser and never uploaded.</span></p>
+  </div>
+  <div class="wrap layout">
+    <section class="panel" aria-labelledby="log-title">
+      <h2 id="log-title">Your access log</h2>
+      <p>Combined log format, the default for nginx and Apache. A few thousand lines is plenty.</p>
+      <div class="field" style="margin-top:16px"><label for="log">Log lines</label><textarea id="log" spellcheck="false" style="min-height:180px;font-family:var(--font-mono);font-size:.8125rem"></textarea></div>
+      <div class="actions"><button class="btn btn-primary" type="button" id="run">Analyze</button><button class="btn" type="button" id="load">Load the sample log</button><label class="btn file">Open a file<input type="file" id="file" accept=".log,.txt,text/plain"></label></div>
+      <p class="errors" id="errors" role="alert"></p>
+    </section>
+    <section class="panel" aria-labelledby="res-title" id="results" hidden>
+      <h2 id="res-title">What the crawlers did</h2>
+      <div class="tiles" id="tiles"></div>
+      <h3 class="sub">By crawler</h3>
+      <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Crawler</th><th scope="col">Company</th><th scope="col">Purpose</th><th scope="col">Requests</th><th scope="col">Pages</th><th scope="col">Blocked</th><th scope="col">Errors</th></tr></thead><tbody id="bots"></tbody></table></div>
+      <h3 class="sub">Findings</h3>
+      <ul class="findings" id="findings"></ul>
+      <h3 class="sub">Most fetched pages</h3>
+      <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Page</th><th scope="col">AI crawler hits</th><th scope="col">Crawlers</th></tr></thead><tbody id="pages"></tbody></table></div>
+      <p class="note">A user agent can claim to be any crawler. Before you change firewall rules, check the IP addresses against the ranges each company publishes.</p>
+    </section>
+  </div>
+<script src="ui.js"></script>
+<script src="crawler.js"></script>
+<script src="crawler-page.js"></script>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+</body>
+</html>

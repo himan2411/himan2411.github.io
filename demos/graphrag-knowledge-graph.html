@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge graph over scattered documents (GraphRAG) | Himanshu Surana</title>
+<meta name="description" content="Documents from many sources turned into one knowledge graph, with answers that walk the graph and cite their sources.">
+<link rel="canonical" href="https://himan2411.github.io/demos/graphrag-knowledge-graph.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Knowledge graph over scattered documents (GraphRAG)">
+<meta property="og:description" content="Documents from many sources turned into one knowledge graph, with answers that walk the graph and cite their sources.">
+<meta property="og:url" content="https://himan2411.github.io/demos/graphrag-knowledge-graph.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="graphrag-knowledge-graph.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "Knowledge graph over scattered documents (GraphRAG)",
+  "description": "Documents from many sources turned into one knowledge graph, with answers that walk the graph and cite their sources.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/graphrag-knowledge-graph.html"
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Knowledge graph over scattered documents (GraphRAG)</h1>
+    <p>I built a system that reads documents from many sources, pulls the people, projects, topics and methods out of them into one knowledge graph, and answers questions from that graph with the sources attached. The point: anyone can find what others already know, and who knows it.</p>
+    <p class="demo-banner"><strong>Project</strong><span>The graph below is an illustration. Every name in it is invented.</span></p>
+  </div>
+  <nav class="wrap page-nav" aria-label="On this page"><a href="#problem">Problem</a><a href="#pipeline">Pipeline</a><a href="#graph">Example</a><a href="#why-graph">Why a graph</a><a href="#outcome">Outcome</a></nav>
+  <div class="wrap layout">
+    <section class="panel" id="problem" aria-labelledby="pr-title">
+      <h2 id="pr-title">The problem</h2>
+      <ul class="ticks">
+        <li>Knowledge was spread over many document stores, each with its own search.</li>
+        <li>The same question got different answers in different places, and nobody could see the overlap.</li>
+        <li>Search returned files, not answers. Finding who had done similar work meant asking around.</li>
+        <li>Newcomers spent their first weeks learning where things were before they could learn the work.</li>
+      </ul>
+    </section>
+    <section class="panel" id="pipeline" aria-labelledby="pl-title">
+      <h2 id="pl-title">The pipeline</h2>
+      <ol class="phases stagger">
+        <li class="phase"><p class="label">Step 1</p><h3>Connect</h3><ul class="ticks"><li>A read-only connector for each document source.</li><li>Every document keeps its source link and its access rules.</li></ul></li>
+        <li class="phase"><p class="label">Step 2</p><h3>Parse and split</h3><ul class="ticks"><li>Layout-aware parsing, so tables and headings survive.</li><li>Documents split into passages that each keep their place in the original.</li></ul></li>
+        <li class="phase"><p class="label">Step 3</p><h3>Extract</h3><ul class="ticks"><li>A language model reads each passage and pulls out entities (people, projects, topics, methods, tools) and the relations between them, against a fixed schema.</li><li>Every entity and relation points back to the passages it came from.</li></ul></li>
+        <li class="phase"><p class="label">Step 4</p><h3>Resolve and build</h3><ul class="ticks"><li>Entity resolution merges the same person, project or topic named differently in different sources.</li><li>The graph is grouped into communities of related entities, and each community gets a short written summary.</li></ul></li>
+        <li class="phase"><p class="label">Step 5</p><h3>Answer</h3><ul class="ticks"><li>A question is matched to entities, the system walks the graph around them, and the answer is written from that subgraph, the community summaries and the original passages.</li><li>Every answer lists its sources, and only uses documents the person asking is allowed to open.</li></ul></li>
+      </ol>
+    </section>
+    <section class="panel" id="graph" aria-labelledby="kg-title">
+      <h2 id="kg-title">One question, walked through the graph</h2>
+      <p>Question: <q>Who has used simulation on supply delays?</q> Plain search finds passages that mention simulation. The graph finds the project that connects the method and the topic, and the person who worked on it.</p>
+      <figure class="kg" data-md-note="Diagram (an illustration, every name invented): four sources (A to D) feed one graph. In it, Person A worked on Project Kestrel, which is about supply delays and uses simulation. Person B worked on Project Heron, which also uses simulation and is about supply delays. The answer path runs from the question's topic and method to Project Heron and Person B.">
+        <div class="kg-frame">
+        <svg viewBox="0 0 420 440" role="img" aria-labelledby="kg-cap">
+          <g class="kg-src">
+            <rect x="12" y="12" width="192" height="30" rx="4"/><text x="108" y="32">Source A</text>
+            <rect x="216" y="12" width="192" height="30" rx="4"/><text x="312" y="32">Source B</text>
+            <rect x="12" y="50" width="192" height="30" rx="4"/><text x="108" y="70">Source C</text>
+            <rect x="216" y="50" width="192" height="30" rx="4"/><text x="312" y="70">Source D</text>
+          </g>
+          <path class="kg-arrow" d="M210 88v24m-5-6 5 6 5-6"/>
+          <text class="kg-note" x="222" y="106">extract, then merge duplicates</text>
+          <g class="kg-e">
+            <path d="M60 270 110 160"/><path d="M110 160H330"/><path d="M110 160 210 280"/>
+          </g>
+          <g class="kg-e kg-hl">
+            <path d="M330 380 210 280"/><path d="M330 380V160"/><path d="M110 400 330 380"/>
+          </g>
+          <g class="kg-rel">
+            <text x="92" y="224">worked on</text><text x="220" y="152" text-anchor="middle">about</text><text x="166" y="210">uses</text>
+            <text x="260" y="350" text-anchor="end">uses</text><text x="340" y="276">about</text><text x="220" y="382" text-anchor="middle">worked on</text>
+          </g>
+          <g class="kg-n">
+            <circle cx="60" cy="270" r="9"/>
+            <rect x="102" y="152" width="16" height="16" rx="2"/>
+            <path class="on" d="M330 148l12 12-12 12-12-12z"/>
+            <path class="on" d="M210 267l11 19h-22z"/>
+            <rect class="on" x="322" y="372" width="16" height="16" rx="2"/>
+            <circle class="on" cx="110" cy="400" r="9"/>
+          </g>
+          <g class="kg-lab">
+            <text x="60" y="298" text-anchor="middle">Person A</text>
+            <text x="110" y="140" text-anchor="middle">Project Kestrel</text>
+            <text class="on" x="330" y="138" text-anchor="middle">Supply delays</text>
+            <text class="on" x="228" y="276">Simulation</text>
+            <text class="on" x="330" y="412" text-anchor="middle">Project Heron</text>
+            <text class="on" x="110" y="430" text-anchor="middle">Person B</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption id="kg-cap">An illustration; every name is invented. Highlighted: the answer path. Shapes show the kind of node.</figcaption>
+        <ul class="kg-key" aria-label="Key">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>Person</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>Project</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7 7-7 7-7-7z"/></svg>Topic</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l7 12H1z"/></svg>Method</li>
+        </ul>
+      </figure>
+      <p>The answer: Project Heron used simulation on supply delays, and Person B is the one to ask. Sources: the project's report and slides.</p>
+    </section>
+    <section class="panel" id="why-graph" aria-labelledby="wg-title">
+      <h2 id="wg-title">Why a graph and not plain retrieval</h2>
+      <ul class="ticks">
+        <li>Plain retrieval finds passages that look like the question. Questions about connections (who worked on what, what links two projects) need the relations.</li>
+        <li>Community summaries let the system answer questions about a whole topic, not only the few passages that match best.</li>
+        <li>Every edge keeps its source passage, so an answer can show where each claim came from.</li>
+        <li>The idea can be checked on open data: <a href="https://github.com/himan2411/graphrag-vs-vector-eval">a public benchmark</a> compares graph retrieval with vector search on Wikipedia questions. Its numbers are its own, not this project's.</li>
+        <li>The graph is useful without the chat: browse a topic and see its people, projects and documents across every source.</li>
+      </ul>
+    </section>
+    <section class="panel" id="outcome" aria-labelledby="oc-title">
+      <h2 id="oc-title">What people used it for</h2>
+      <ul class="ticks">
+        <li>Finding who had done similar work before starting something new.</li>
+        <li>Finding related past work across every source.</li>
+        <li>Onboarding: a map of a topic with its key documents, people and terms.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+</body>
+</html>

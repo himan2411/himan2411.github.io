@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read-only MCP availability server | Himanshu Surana</title>
+<meta name="description" content="A small MCP server that lets AI agents check services, prices, open slots and policies for a booking business. Read-only, standard library only, with tests.">
+<link rel="canonical" href="https://himan2411.github.io/demos/mcp-availability-server.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Read-only MCP availability server">
+<meta property="og:description" content="A small MCP server that lets AI agents check services, prices, open slots and policies for a booking business. Read-only, standard library only, with tests.">
+<meta property="og:url" content="https://himan2411.github.io/demos/mcp-availability-server.html">
+<meta property="og:image" content="https://himan2411.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your AI pilot works in the demo. I get it into production. Himanshu Surana, forward-deployed engineering.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="mcp-availability-server.md" title="Markdown version">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+  // Theme: the saved choice, else the OS, set before first paint.
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.dataset.theme = t;
+    d.classList.add("js");
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Read-only MCP availability server",
+  "description": "A small MCP server that lets AI agents check services, prices, open slots and policies for a booking business. Read-only, standard library only, with tests.",
+  "author": {
+    "@type": "Person",
+    "name": "Himanshu Surana",
+    "url": "https://himan2411.github.io/"
+  },
+  "url": "https://himan2411.github.io/demos/mcp-availability-server.html"
+}
+</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Primary">
+    <a class="brand" href="../" aria-label="Himanshu Surana, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-stub" d="M20 10.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 20 21.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8H17.5A2.5 2.5 0 0 0 22.5 8H27Q29 8 29 10V22Q29 24 27 24H22.5A2.5 2.5 0 0 0 17.5 24H5Q3 24 3 22V10Q3 8 5 8Z"/><path d="M20 12.5V19.5" stroke-dasharray="1.4 1.6" stroke-width="1.5"/></g></svg>
+      Himanshu Surana
+    </a>
+    <button class="view-toggle" type="button" role="switch" aria-checked="false"><span class="vt-h">Human</span> <span class="vt-track" aria-hidden="true"><i></i></span> <span class="vt-a">Agent</span><span class="sr-only"> view: show this page as the markdown an AI reads</span></button>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://calendar.app.google/119TGLGYCB4zG3zE7" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Google Calendar in a new tab)</span></a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="../#projects">← All projects</a>
+    <h1>Read-only MCP availability server</h1>
+    <p>An agent that wants to book needs live slots and prices, not a marketing page. This server gives it exactly that, and nothing it can break.</p>
+    <p class="demo-banner"><strong>Build</strong><span>Working code in this site's repository, run against sample data for a made-up dental studio. The transcript below is real output from the server.</span></p>
+  </div>
+  <div class="wrap layout">
+    <section class="panel" aria-labelledby="why-title">
+      <h2 id="why-title">What it does</h2>
+      <p>MCP is the protocol AI agents use to call tools. This server answers three questions an agent asks before it books: what do you offer, when are you free, and what are the rules. It reads from the system you already run (here, a JSON file standing in for it) and has no write path at all.</p>
+      <div class="table-wrap" style="margin-top:16px"><table class="data"><thead><tr><th scope="col">Tool</th><th scope="col">Answers</th></tr></thead><tbody>
+        <tr><td><code>list_services</code></td><td>Services, duration and price</td></tr>
+        <tr><td><code>get_availability</code></td><td>Open start times for one service on one date, in the business's time zone</td></tr>
+        <tr><td><code>get_policies</code></td><td>Cancellation and payment rules, quoted exactly</td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="tx-title">
+      <h2 id="tx-title">A real session</h2>
+      <p>Output from running <code>server.py</code> with these messages on its standard input.</p>
+      <div class="txs">
+        <div class="tx"><p class="label">Agent sends</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;method&quot;: &quot;initialize&quot;,
+  &quot;params&quot;: {
+    &quot;protocolVersion&quot;: &quot;2025-06-18&quot;,
+    &quot;capabilities&quot;: {},
+    &quot;clientInfo&quot;: {
+      &quot;name&quot;: &quot;demo&quot;,
+      &quot;version&quot;: &quot;0&quot;
+    }
+  }
+}</pre><p class="label">Server replies</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 1,
+  &quot;result&quot;: {
+    &quot;protocolVersion&quot;: &quot;2025-06-18&quot;,
+    &quot;capabilities&quot;: {
+      &quot;tools&quot;: {
+        &quot;listChanged&quot;: false
+      }
+    },
+    &quot;serverInfo&quot;: {
+      &quot;name&quot;: &quot;availability&quot;,
+      &quot;version&quot;: &quot;1.0.0&quot;
+    }
+  }
+}</pre></div>
+        <div class="tx"><p class="label">Agent sends</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 2,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;get_availability&quot;,
+    &quot;arguments&quot;: {
+      &quot;service&quot;: &quot;checkup&quot;,
+      &quot;date&quot;: &quot;2026-11-02&quot;
+    }
+  }
+}</pre><p class="label">Server replies</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 2,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;service\&quot;: \&quot;Check-up and clean\&quot;, \&quot;date\&quot;: \&quot;2026-11-02\&quot;, \&quot;timezone\&quot;: \&quot;Europe/Berlin\&quot;, \&quot;open\&quot;: [\&quot;09:00\&quot;, \&quot;10:00\&quot;, \&quot;14:30\&quot;]}&quot;
+      }
+    ],
+    &quot;structuredContent&quot;: {
+      &quot;service&quot;: &quot;Check-up and clean&quot;,
+      &quot;date&quot;: &quot;2026-11-02&quot;,
+      &quot;timezone&quot;: &quot;Europe/Berlin&quot;,
+      &quot;open&quot;: [
+        &quot;09:00&quot;,
+        &quot;10:00&quot;,
+        &quot;14:30&quot;
+      ]
+    },
+    &quot;isError&quot;: false
+  }
+}</pre></div>
+        <div class="tx"><p class="label">Agent sends</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 3,
+  &quot;method&quot;: &quot;tools/call&quot;,
+  &quot;params&quot;: {
+    &quot;name&quot;: &quot;get_policies&quot;,
+    &quot;arguments&quot;: {}
+  }
+}</pre><p class="label">Server replies</p><pre class="code">{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: 3,
+  &quot;result&quot;: {
+    &quot;content&quot;: [
+      {
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;{\&quot;cancellation\&quot;: \&quot;Free cancellation up to 24 hours before the visit.\&quot;, \&quot;payment\&quot;: \&quot;Card or cash at the studio. No payment is taken online.\&quot;}&quot;
+      }
+    ],
+    &quot;structuredContent&quot;: {
+      &quot;cancellation&quot;: &quot;Free cancellation up to 24 hours before the visit.&quot;,
+      &quot;payment&quot;: &quot;Card or cash at the studio. No payment is taken online.&quot;
+    },
+    &quot;isError&quot;: false
+  }
+}</pre></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="run-title">
+      <h2 id="run-title">Run it</h2>
+      <pre class="code">cd examples/mcp-availability-server
+python3 test_server.py        # drives the server like an MCP client would
+python3 server.py data.json   # then point any MCP client at this command</pre>
+      <p>Python 3.9 or newer. No packages to install.</p>
+    </section>
+    <section class="panel" aria-labelledby="guard-title">
+      <h2 id="guard-title">Guardrails built in</h2>
+      <ul class="ticks">
+        <li>Read-only: there is no method that books, cancels or charges. Unknown methods get a clean error.</li>
+        <li>Inputs are checked: an unknown service or a bad date returns an error the agent can read, not a crash.</li>
+        <li>Policies are quoted from the source, so an agent cannot paraphrase a cancellation rule into something you never said.</li>
+        <li>Next steps for a real business: connect the read path to the booking system, add rate limits and logging, then add a booking tool behind a confirmation step.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>© <span data-year>2026</span> Himanshu Surana</p><ul><li><a href="../">Home</a></li><li><a href="../#contact">Contact</a></li></ul></div>
+</footer>
+
+<script src="../assets/main.js" defer></script>
+<script src="../assets/agent-view.js" defer></script>
+
+</body>
+</html>

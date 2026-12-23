@@ -1,0 +1,18 @@
+{
+  "business": "Example Dental Studio (sample data)",
+  "timezone": "Europe/Berlin",
+  "services": [
+    { "id": "checkup", "name": "Check-up and clean", "minutes": 45, "price_eur": 89 },
+    { "id": "whitening", "name": "Whitening session", "minutes": 60, "price_eur": 240 },
+    { "id": "emergency", "name": "Emergency visit", "minutes": 30, "price_eur": 120 }
+  ],
+  "slots": {
+    "2026-11-02": { "checkup": ["09:00", "10:00", "14:30"], "whitening": ["11:00"], "emergency": ["08:30", "16:00"] },
+    "2026-11-03": { "checkup": ["09:45"], "whitening": [], "emergency": ["08:30"] },
+    "2026-11-04": { "checkup": ["13:00", "15:15"], "whitening": ["10:00", "14:00"], "emergency": [] }
+  },
+  "policies": {
+    "cancellation": "Free cancellation up to 24 hours before the visit.",
+    "payment": "Card or cash at the studio. No payment is taken online."
+  }
+}

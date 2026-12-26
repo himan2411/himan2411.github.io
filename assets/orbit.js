@@ -29,21 +29,21 @@
   const orb = document.querySelector("[data-orbit]");
   if (orb) {
     const stage = orb.querySelector(".orb-stage"), cards = [...orb.querySelectorAll(".orb-ring li")], n = cards.length;
-    let turn = 0, focusAt = -1;
+    let turn = 0, focusAt = -1, drawn = NaN;
     cards.forEach((c, i) => {
       c.addEventListener("focusin", () => { focusAt = i; });
       c.addEventListener("focusout", () => { focusAt = -1; });
     });
     // Decided up front and on resize, not when the section comes into view, so its height never jumps mid-scroll.
-    const setLive = () => { if (!orb.classList.toggle("orb-live", !still && innerWidth >= 760 && innerHeight >= 600)) cards.forEach((c) => c.removeAttribute("style")); };
+    const setLive = () => { drawn = NaN; if (!orb.classList.toggle("orb-live", !still && innerWidth >= 760 && innerHeight >= 600)) cards.forEach((c) => c.removeAttribute("style")); };
     setLive();
     addEventListener("resize", setLive);
     // The tile at the front comes alive: a short, silent recording of that demo working, played once each time
-    // it comes to the front (in the grid, once it is in view). Its still picture is the poster.
+    // it comes to the front (in the grid, once it is in view), and stopped when it leaves. Its still picture is the poster.
     const front = (c, on) => {
       if (still || on === !!c.dataset.live) return;
       c.dataset.live = on ? "1" : "";
-      if (!on) return;
+      if (!on) { c.querySelector("video")?.pause(); return; }
       let v = c.querySelector("video");
       if (!v) {
         v = document.createElement("video");
@@ -55,7 +55,7 @@
       v.play().catch(() => {});
     };
     if (!still) cards.forEach((c) => {
-      if (c.dataset.preview) new IntersectionObserver(([e]) => { if (!orb.classList.contains("orb-live")) front(c, e.isIntersecting); }, { threshold: 0.7 }).observe(c);
+      if (c.dataset.preview) new IntersectionObserver(([e]) => { if (!e.isIntersecting || !orb.classList.contains("orb-live")) front(c, e.isIntersecting); }, { threshold: 0.7 }).observe(c);
     });
     run(orb, (dt) => {
       if (!orb.classList.contains("orb-live")) return;
@@ -67,6 +67,13 @@
       // Turn the focused card to the front (angle pi/2 is nearest the viewer, at the bottom of the ring).
       if (focusAt >= 0) { const base = Math.PI / 2 - (focusAt / n) * Math.PI * 2; want = turn + Math.atan2(Math.sin(base - turn), Math.cos(base - turn)); }
       turn = damp(turn, want, 2.6, dt);
+      const atTop = orb.getBoundingClientRect().top < innerHeight * 0.2;
+      // Nothing to write while the ring stands still; only the front tile's preview is checked.
+      if (Math.abs(turn - drawn) < 1e-4) {
+        cards.forEach((c, i) => { if (c.dataset.preview) front(c, Math.sin(turn + (i / n) * Math.PI * 2) > 0.96 && atTop); });
+        return;
+      }
+      drawn = turn;
       cards.forEach((c, i) => {
         const a = turn + (i / n) * Math.PI * 2, z = Math.sin(a);
         const x = Math.cos(a) * Rx, y = z * Ry;
@@ -74,7 +81,7 @@
         c.style.setProperty("--x", x.toFixed(1) + "px"); c.style.setProperty("--y", y.toFixed(1) + "px");
         c.style.setProperty("--s", s.toFixed(3)); c.style.setProperty("--o", (0.12 + 0.88 * Math.pow((z + 1) / 2, 1.4)).toFixed(3));
         c.style.setProperty("--z", z > 0 ? 3 + Math.round(z * 10) : 1);
-        if (c.dataset.preview) front(c, z > 0.96 && orb.getBoundingClientRect().top < innerHeight * 0.2);
+        if (c.dataset.preview) front(c, z > 0.96 && atTop);
       });
     });
   }

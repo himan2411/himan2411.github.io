@@ -90,7 +90,7 @@
   const F = 3.2; // perspective, in plane lengths
 
   // ---------- shared state ----------
-  let W = 0, H = 0, VW = 0, VH = 0, dpr = 1, key = "", dots = [], cell = 5, scale = 1, plane = null, cards = null;
+  let lastArrive = "", W = 0, H = 0, VW = 0, VH = 0, dpr = 1, key = "", dots = [], cell = 5, scale = 1, plane = null, cards = null;
   let recolour = 0, dirty = false, started = false, t0 = -1, t = 0, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0, raf = 0, visible = true, lastNow = 0;
 
   // A dot: rest position (x, y), gather path, and its 3D point, normal and kind.
@@ -159,6 +159,19 @@
 
   // Where each dot lands: a cell of the picture of one of the tiles in view once the projects reach the top of the
   // screen. A tile gets dots in proportion to its size and how clearly it shows, and they keep the picture's tone.
+  // Each tile picture's tone at 64 samples across, shrunk off the main thread once the page is idle.
+  const tones = new Map();
+  const prepTones = () => tiles.forEach(async (li) => {
+    const img = li.querySelector(".shot img");
+    try {
+      if (!img || tones.has(img)) return;
+      await img.decode();
+      const w = 64, h = Math.max(2, Math.round(64 * img.naturalHeight / img.naturalWidth));
+      const b = await createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
+      const x = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close();
+      tones.set(img, { w, h, d: x.getImageData(0, 0, w, h).data });
+    } catch {}
+  });
   const assign = () => {
     const off = orb.getBoundingClientRect().top, list = [];
     tiles.forEach((li) => {
@@ -171,16 +184,12 @@
       const cols = Math.max(2, Math.round(c.r.width / step)), rows = Math.max(2, Math.round(c.r.height / step));
       c.cols = cols;
       // The picture's tone, one sample per cell: bigger dots where it is lighter (the projects band is dark).
-      let tone = null;
-      try {
-        if (c.img?.complete && c.img.naturalWidth) {
-          const k = document.createElement("canvas"); k.width = cols; k.height = rows;
-          const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(c.img, 0, 0, cols, rows);
-          tone = x.getImageData(0, 0, cols, rows).data;
-        }
-      } catch {}
+      // Read from a small copy made ahead of time (see tones below), so landing costs no image work mid-scroll.
+      const tn = c.img && tones.get(c.img);
       for (let i = 0; i < cols * rows; i++) {
-        const gx = i % cols, gy = Math.floor(i / cols), L = tone ? (tone[i * 4] * 0.3 + tone[i * 4 + 1] * 0.59 + tone[i * 4 + 2] * 0.11) / 255 : 0.4;
+        const gx = i % cols, gy = Math.floor(i / cols);
+        let L = 0.4;
+        if (tn) { const o = (Math.floor((gy + 0.5) / rows * tn.h) * tn.w + Math.floor((gx + 0.5) / cols * tn.w)) * 4; L = (tn.d[o] * 0.3 + tn.d[o + 1] * 0.59 + tn.d[o + 2] * 0.11) / 255; }
         const u = (gx + 0.5) / cols, v = (gy + 0.5) / rows;
         T.push({ c: ci, u, v, r: 0.2 + 0.7 * L, key: c.r.left + u * c.r.width + 0.3 * (c.r.top + v * c.r.height) });
       }
@@ -214,7 +223,8 @@
     const hb = hero.getBoundingClientRect(), flowOn = !still && orb && tiles.length;
     const f0 = Math.max(0, art.getBoundingClientRect().bottom + scrollY - innerHeight);
     const f = flowOn ? clamp((scrollY - f0) / Math.max(1, orb.getBoundingClientRect().top + scrollY - f0)) : 0;
-    if (flowOn) orb.style.setProperty("--arrive", smooth((f - 0.8) / 0.2).toFixed(3));
+    const arrive = smooth((f - 0.8) / 0.2).toFixed(3);
+    if (flowOn && arrive !== lastArrive) { orb.style.setProperty("--arrive", arrive); lastArrive = arrive; }
     const tt = still ? END : t;
     const INK = ink(), SIG = signal();
 
@@ -330,7 +340,7 @@
     };
     let pts = null, t0 = 0;
     const fly = (now) => {
-      const r = word.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height * 1.9), d = Math.min(devicePixelRatio || 1, 2);
+      const r = fc.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), d = Math.min(devicePixelRatio || 1, 2);
       if (fc.width !== W * d || fc.height !== H * d) { fc.width = W * d; fc.height = H * d; }
       const len = clamp(W * 0.2, 120, 300);
       pts ||= make(len);
@@ -352,4 +362,5 @@
 
   // Start after the webfonts, so the layout the picture is fitted to has settled.
   (document.fonts?.ready || Promise.resolve()).then(kick);
+  if (!still && tiles.length) setTimeout(() => (window.requestIdleCallback || setTimeout)(prepTones), (END + 0.4) * 1000);
 })();

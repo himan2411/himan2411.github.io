@@ -1025,11 +1025,19 @@ html:not(.js) .pass-ctrl { display: none; }
   .vt-tile { view-transition-name: tile; }
 }
 ::view-transition-group(tile) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+/* The tile picture gives way quickly, so the page grows out of it without a doubled image. */
+::view-transition-old(tile) { animation-duration: .15s; }
+::view-transition-new(tile) { animation-duration: .2s; }
 .pass.held { cursor: grabbing; position: relative; z-index: 5; }
 .pass { transition: scale .25s var(--ease); }
 .pass.held { scale: 1.03; }
 .mega-word { position: relative; }
 .foot-canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 190%; pointer-events: none; }
+/* On a phone the name wraps and the links sit close above it: the plane gets a clear band of its own above the name. */
+@media (max-width: 760px) {
+  .mega-word { margin-top: 16px; padding-top: 120px; }
+  .foot-canvas { top: 0; bottom: auto; height: 120px; }
+}
 .orb-ring .shot { position: relative; }
 .orb-ring .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 #services { padding-bottom: clamp(56px, 6vw, 88px); }
